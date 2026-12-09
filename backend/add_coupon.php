@@ -159,6 +159,9 @@ try {
                     <a href="add_product.php" class="nav-link"><i class="fa-solid fa-circle-plus me-3"></i>Add Product</a>
                 </li>
                 <li>
+                    <a href="subscribers.php" class="nav-link"><i class="fa-solid fa-envelope me-3"></i>Subscribers</a>
+                </li>
+                <li>
                     <a href="add_coupon.php" class="nav-link active"><i class="fa-solid fa-ticket me-3"></i>Manage Coupons</a>
                 </li>
                 <li>

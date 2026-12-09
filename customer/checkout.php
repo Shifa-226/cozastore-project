@@ -80,7 +80,6 @@ if (isset($_SESSION['coupon']) && $grand_total > 0) {
 
 $final_total = max(0, $grand_total - $discount);
 // --- END COUPON CALCULATION ---
-
 $order_success = false;
 $generated_order_number = "";
 
@@ -116,7 +115,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['place_order'])) {
                 throw new Exception("Please select or fill a valid shipping destination.");
             }
         }
-
+        // Capture and validate selected payment method
+        $payment_method = $_POST['payment_method'] ?? 'COD';
+        $allowed_methods = ['COD', 'Card', 'PayPal'];
+        if (!in_array($payment_method, $allowed_methods, true)) {
+            $payment_method = 'COD';
+        }
+        $payment_status = ($payment_method === 'COD') ? 'Pending' : 'Paid';
         // Generate an order tracking number
         $order_number = 'ORD-' . strtoupper(bin2hex(random_bytes(5)));
         
@@ -150,7 +155,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['place_order'])) {
         // Clear the cart storage following booking fulfillment 
         $_SESSION['cart'] = [];
         unset($_SESSION['coupon']);
-        
         $generated_order_number = $order_number;
         $order_success = true;
 
@@ -514,7 +518,35 @@ try {
                                     <span class="text-success fw-bold fs-5">$<?php echo number_format($final_total, 2); ?></span>
                                 </div>
                             </div>
-                            
+                            <!-- Select Payment Method -->
+                            <div class="mb-4">
+                                <h6 class="fw-bold text-dark mb-2">Select Payment Method</h6>
+                                <div class="border rounded-3 p-3 bg-white">
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="radio" name="payment_method" id="payCOD" value="COD" checked>
+                                        <label class="form-check-label fw-semibold" for="payCOD">
+                                            Cash on Delivery (COD)
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="radio" name="payment_method" id="payCard" value="Card">
+                                        <label class="form-check-label fw-semibold" for="payCard">
+                                            Credit / Debit Card
+                                            <img src="../images/icons/icon-pay-02.png" alt="Visa" style="height:18px; margin-left:6px;">
+                                            <img src="../images/icons/icon-pay-03.png" alt="MasterCard" style="height:18px;">
+                                            <img src="../images/icons/icon-pay-04.png" alt="Amex" style="height:18px;">
+                                            <img src="../images/icons/icon-pay-05.png" alt="Discover" style="height:18px;">
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="payment_method" id="payPaypal" value="PayPal">
+                                        <label class="form-check-label fw-semibold" for="payPaypal">
+                                            PayPal
+                                            <img src="../images/icons/icon-pay-01.png" alt="PayPal" style="height:18px; margin-left:6px;">
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
                             <button type="submit" name="place_order" class="btn btn-dark w-100 py-3 rounded-pill fw-bold text-uppercase">
                                 Confirm &amp; Place Order
                             </button>
@@ -527,7 +559,7 @@ try {
 
     <?php endif; ?>
 </div>
-<?php include 'includes/footer.php'; ?>
+<?php include '../includes/footer.php'; ?>
 
     <div class="btn-back-to-top" id="myBtn">
         <span class="symbol-btn-back-to-top"><i class="zmdi zmdi-chevron-up"></i></span>

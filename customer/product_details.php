@@ -527,7 +527,7 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 	<?php endif; ?>
 
 	<!-- Footer -->
-	<?php include 'includes/footer.php'; ?>
+	<?php include '../includes/footer.php'; ?>
 
 	<!-- Back to top -->
 	<div class="btn-back-to-top" id="myBtn">

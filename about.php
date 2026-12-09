@@ -457,7 +457,7 @@ try {
 							</p>
 
 							<span class="stext-111 cl8">
-								- Steve Job's 
+								- Steve Job’s 
 							</span>
 						</div>
 					</div>
@@ -476,9 +476,7 @@ try {
 	
 		
 
-	<!-- Footer -->
 	<?php include 'includes/footer.php'; ?>
-
 
 	<!-- Back to top -->
 	<div class="btn-back-to-top" id="myBtn">

@@ -77,6 +77,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'remove') {
     header("Location: shoping-cart.php");
     exit();
 }
+
 // --- COUPON LOGIC & AVAILABLE COUPONS ---
 $coupon_msg = '';
 $coupon_status = '';
@@ -87,33 +88,26 @@ if (isset($_GET['remove_coupon'])) {
     exit();
 }
 
-// Handles BOTH manual "Apply coupon" input AND one-click "Apply" button from the available list
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['apply_coupon']) || isset($_POST['apply_coupon_code']))) {
-    $code = !empty($_POST['apply_coupon_code'])
-        ? strtoupper(trim($_POST['apply_coupon_code']))
-        : strtoupper(trim($_POST['coupon'] ?? ''));
+// Handles one-click "Apply" button from the Available Coupons list
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['apply_coupon_code'])) {
+    $code = strtoupper(trim($_POST['apply_coupon_code']));
 
-    if ($code === '') {
-        $coupon_msg = 'Please enter a coupon code.';
+    $stmt = $pdo->prepare("SELECT * FROM coupons WHERE UPPER(code) = :code AND status = 1 LIMIT 1");
+    $stmt->execute([':code' => $code]);
+    $coupon = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$coupon) {
+        unset($_SESSION['coupon']);
+        $coupon_msg = 'Invalid or inactive coupon code.';
+        $coupon_status = 'danger';
+    } elseif (!empty($coupon['expiry_date']) && $coupon['expiry_date'] < date('Y-m-d')) {
+        unset($_SESSION['coupon']);
+        $coupon_msg = 'This coupon has expired.';
         $coupon_status = 'danger';
     } else {
-        $stmt = $pdo->prepare("SELECT * FROM coupons WHERE UPPER(code) = :code AND status = 1 LIMIT 1");
-        $stmt->execute([':code' => $code]);
-        $coupon = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        if (!$coupon) {
-            unset($_SESSION['coupon']);
-            $coupon_msg = 'Invalid or inactive coupon code.';
-            $coupon_status = 'danger';
-        } elseif (!empty($coupon['expiry_date']) && $coupon['expiry_date'] < date('Y-m-d')) {
-            unset($_SESSION['coupon']);
-            $coupon_msg = 'This coupon has expired.';
-            $coupon_status = 'danger';
-        } else {
-            $_SESSION['coupon'] = $coupon;
-            $coupon_msg = 'Coupon "' . htmlspecialchars($coupon['code']) . '" applied!';
-            $coupon_status = 'success';
-        }
+        $_SESSION['coupon'] = $coupon;
+        $coupon_msg = 'Coupon "' . htmlspecialchars($coupon['code']) . '" applied!';
+        $coupon_status = 'success';
     }
 }
 
@@ -329,27 +323,129 @@ try {
                                     </table>
                                 </div>
 
-                                <div class="flex-w flex-sb-m bor15 p-t-18 p-b-15 p-lr-40 p-lr-15-sm">
-                                    <div class="flex-w flex-m m-r-20 m-tb-5">
-                                        <input class="stext-104 cl2 plh4 size-117 bor13 p-lr-20 m-r-10 m-tb-5" type="text" name="coupon" placeholder="Coupon Code">
-                                        <button type="button" class="flex-c-m stext-101 cl2 size-118 bg8 bor13 hov-btn3 p-lr-15 trans-04 pointer m-tb-5">Apply coupon</button>
-                                    </div>
+                                <div class="flex-w flex-r-m bor15 p-t-18 p-b-15 p-lr-40 p-lr-15-sm">
                                     <button type="submit" name="update_cart" class="flex-c-m stext-101 cl2 size-119 bg8 bor13 hov-btn3 p-lr-15 trans-04 pointer m-tb-10">Update Cart</button>
                                 </div>
                             </div>
                         </div>
 
+                        <?php
+                        // Calculate Discount & Final Total
+                        $discount = 0;
+                        $applied_code = '';
+
+                        if (isset($_SESSION['coupon']) && $grand_total > 0) {
+                            $c = $_SESSION['coupon'];
+                            if ($grand_total >= (float)$c['min_order']) {
+                                $applied_code = $c['code'];
+                                if ($c['discount_type'] === 'percent') {
+                                    $discount = ($grand_total * (float)$c['discount_value']) / 100;
+                                } else {
+                                    $discount = min($grand_total, (float)$c['discount_value']);
+                                }
+                            } else {
+                                unset($_SESSION['coupon']);
+                            }
+                        }
+
+                        $final_total = max(0, $grand_total - $discount);
+                        ?>
+
                         <div class="col-sm-10 col-lg-7 col-xl-5 m-lr-auto m-b-50">
                             <div class="bor10 p-lr-40 p-t-30 p-b-40 m-l-63 m-r-40 m-lr-0-xl p-lr-15-sm">
                                 <h4 class="mtext-109 cl2 p-b-30">Cart Totals</h4>
+
                                 <div class="flex-w flex-t bor12 p-b-13">
                                     <div class="size-208"><span class="stext-110 cl2">Subtotal:</span></div>
                                     <div class="size-209"><span class="mtext-110 cl2">$<?php echo number_format($grand_total, 2); ?></span></div>
                                 </div>
+
+                                <?php if ($discount > 0): ?>
+                                <div class="flex-w flex-t bor12 p-t-15 p-b-13">
+                                    <div class="size-208"><span class="stext-110 text-success">Discount (<?php echo htmlspecialchars($applied_code); ?>):</span></div>
+                                    <div class="size-209">
+                                        <span class="mtext-110 text-success">-$<?php echo number_format($discount, 2); ?></span>
+                                        <a href="shoping-cart.php?remove_coupon=1" class="text-danger small d-block">[Remove]</a>
+                                    </div>
+                                </div>
+                                <?php endif; ?>
+
                                 <div class="flex-w flex-t p-t-27 p-b-33">
                                     <div class="size-208"><span class="mtext-101 cl2">Total:</span></div>
-                                    <div class="size-209 p-t-1"><span class="mtext-110 cl2">$<?php echo number_format($grand_total, 2); ?></span></div>
+                                    <div class="size-209 p-t-1"><span class="mtext-110 cl2">$<?php echo number_format($final_total, 2); ?></span></div>
                                 </div>
+
+                                <!-- Available Coupons Box -->
+                                <?php if (!empty($available_coupons)): ?>
+                                <div class="bor12 p-t-20 p-b-20 m-b-25">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="mtext-101 cl2" style="font-size: 15px;">
+                                            <i class="fa fa-tag mr-1"></i> Available Coupons (<?php echo count($available_coupons); ?>)
+                                        </span>
+                                    </div>
+
+                                    <?php if (!empty($coupon_msg)): ?>
+                                        <div class="text-<?php echo $coupon_status; ?> mb-2 small fw-bold">
+                                            <?php echo $coupon_msg; ?>
+                                        </div>
+                                    <?php endif; ?>
+
+                                    <div style="max-height: 260px; overflow-y: auto; padding-right: 4px;">
+                                        <?php foreach ($available_coupons as $cp): 
+                                            $min_order     = (float)$cp['min_order'];
+                                            $is_eligible   = ($grand_total >= $min_order);
+                                            $is_applied    = (isset($_SESSION['coupon']['code']) && strtoupper($_SESSION['coupon']['code']) === strtoupper($cp['code']));
+                                            $amount_needed = max(0, $min_order - $grand_total);
+
+                                            $offer_text = ($cp['discount_type'] === 'percent')
+                                                ? number_format($cp['discount_value'], 0) . '% OFF'
+                                                : '$' . number_format($cp['discount_value'], 2) . ' OFF';
+                                        ?>
+                                        <div class="p-3 mb-2 rounded border <?php echo $is_applied ? 'border-success bg-light' : ($is_eligible ? 'bg-white' : 'bg-light'); ?>" style="<?php echo !$is_eligible ? 'opacity: 0.72;' : ''; ?>">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <span class="badge <?php echo $is_eligible ? 'badge-dark' : 'badge-secondary'; ?> px-2 py-1" style="font-size: 12px; letter-spacing: 0.5px;">
+                                                        <?php echo htmlspecialchars($cp['code']); ?>
+                                                    </span>
+                                                    <strong class="ml-2 text-dark" style="font-size: 14px;"><?php echo $offer_text; ?></strong>
+                                                </div>
+
+                                                <div>
+                                                    <?php if ($is_applied): ?>
+                                                        <span class="badge badge-success px-2 py-1"><i class="fa fa-check"></i> Applied</span>
+                                                    <?php elseif ($is_eligible): ?>
+                                                        <button type="submit" name="apply_coupon_code" value="<?php echo htmlspecialchars($cp['code']); ?>" class="btn btn-sm btn-dark px-3" style="border-radius: 20px; font-size: 12px;">
+                                                            Apply
+                                                        </button>
+                                                    <?php else: ?>
+                                                        <button type="button" class="btn btn-sm btn-outline-secondary px-2" disabled style="border-radius: 20px; font-size: 11px; cursor: not-allowed;">
+                                                            Not Eligible
+                                                        </button>
+                                                    <?php endif; ?>
+                                                </div>
+                                            </div>
+
+                                            <div class="mt-2 d-flex justify-content-between align-items-center" style="font-size: 12px;">
+                                                <?php if ($is_eligible): ?>
+                                                    <span class="text-success">
+                                                        <i class="fa fa-check-circle"></i> Valid for this order
+                                                        <?php if ($min_order > 0) echo '(Min. $' . number_format($min_order, 2) . ')'; ?>
+                                                    </span>
+                                                <?php else: ?>
+                                                    <span class="text-danger">
+                                                        <i class="fa fa-info-circle"></i> Add <strong>$<?php echo number_format($amount_needed, 2); ?></strong> more to unlock (Min. $<?php echo number_format($min_order, 2); ?>)
+                                                    </span>
+                                                <?php endif; ?>
+
+                                                <?php if (!empty($cp['expiry_date'])): ?>
+                                                    <span class="text-muted">Exp: <?php echo date('d M Y', strtotime($cp['expiry_date'])); ?></span>
+                                                <?php endif; ?>
+                                            </div>
+                                        </div>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </div>
+                                <?php endif; ?>
 
                                 <a href="<?php echo $checkout_url; ?>" class="flex-c-m stext-101 cl0 size-116 bg3 bor14 hov-btn3 p-lr-15 trans-04 pointer text-decoration-none">
                                     Proceed to Checkout
@@ -369,69 +465,7 @@ try {
     </div>
 
    <!-- Footer -->
-	<footer class="bg3 p-t-75 p-b-32">
-		<div class="container">
-			<div class="row">
-				<div class="col-sm-6 col-lg-3 p-b-50">
-					<h4 class="stext-301 cl0 p-b-30">Categories</h4>
-					<ul>
-						<li class="p-b-10"><a href="index.php?category=women" class="stext-107 cl7 hov-cl1 trans-04">Women</a></li>
-						<li class="p-b-10"><a href="index.php?category=men" class="stext-107 cl7 hov-cl1 trans-04">Men</a></li>
-					</ul>
-				</div>
-
-				<div class="col-sm-6 col-lg-3 p-b-50">
-					<h4 class="stext-301 cl0 p-b-30">Help</h4>
-					<ul>
-						<li class="p-b-10"><a href="#" class="stext-107 cl7 hov-cl1 trans-04">Track Order</a></li>
-						<li class="p-b-10"><a href="#" class="stext-107 cl7 hov-cl1 trans-04">Returns</a></li>
-						<li class="p-b-10"><a href="#" class="stext-107 cl7 hov-cl1 trans-04">Shipping</a></li>
-						<li class="p-b-10"><a href="#" class="stext-107 cl7 hov-cl1 trans-04">FAQs</a></li>
-					</ul>
-				</div>
-
-				<div class="col-sm-6 col-lg-3 p-b-50">
-					<h4 class="stext-301 cl0 p-b-30">GET IN TOUCH</h4>
-					<p class="stext-107 cl7 size-201">
-						Any questions? Let us know in store at 8th floor, 379 Hudson St, New York, NY 10018 or call us on (+1) 96 716 6879
-					</p>
-					<div class="p-t-27">
-						<a href="#" class="fs-18 cl7 hov-cl1 trans-04 m-r-16"><i class="fa fa-facebook"></i></a>
-						<a href="#" class="fs-18 cl7 hov-cl1 trans-04 m-r-16"><i class="fa fa-instagram"></i></a>
-						<a href="#" class="fs-18 cl7 hov-cl1 trans-04 m-r-16"><i class="fa fa-pinterest-p"></i></a>
-					</div>
-				</div>
-
-				<div class="col-sm-6 col-lg-3 p-b-50">
-					<h4 class="stext-301 cl0 p-b-30">Newsletter</h4>
-					<form>
-						<div class="wrap-input1 w-full p-b-4">
-							<input class="input1 bg-none plh1 stext-107 cl7" type="text" name="email" placeholder="email@example.com">
-							<div class="focus-input1 trans-04"></div>
-						</div>
-						<div class="p-t-18">
-							<button class="flex-c-m stext-101 cl0 size-103 bg1 bor1 hov-btn2 p-lr-15 trans-04">
-								Subscribe
-							</button>
-						</div>
-					</form>
-				</div>
-			</div>
-
-			<div class="p-t-40">
-				<div class="flex-c-m flex-w p-b-18">
-					<a href="#" class="m-all-1"><img src="images/icons/icon-pay-01.png" alt="ICON-PAY"></a>
-					<a href="#" class="m-all-1"><img src="images/icons/icon-pay-02.png" alt="ICON-PAY"></a>
-					<a href="#" class="m-all-1"><img src="images/icons/icon-pay-03.png" alt="ICON-PAY"></a>
-					<a href="#" class="m-all-1"><img src="images/icons/icon-pay-04.png" alt="ICON-PAY"></a>
-					<a href="#" class="m-all-1"><img src="images/icons/icon-pay-05.png" alt="ICON-PAY"></a>
-				</div>
-				<p class="stext-107 cl6 txt-center">
-					Copyright ©<script>document.write(new Date().getFullYear());</script> All rights reserved | Made with <i class="fa fa-heart-o" aria-hidden="true"></i> by <a href="https://colorlib.com" target="_blank">Colorlib</a> & distributed by <a href="https://themewagon.com" target="_blank">ThemeWagon</a>
-				</p>
-			</div>
-		</div>
-	</footer>
+	<?php include 'includes/footer.php'; ?>
 
 	<div class="btn-back-to-top" id="myBtn">
 		<span class="symbol-btn-back-to-top"><i class="zmdi zmdi-chevron-up"></i></span>

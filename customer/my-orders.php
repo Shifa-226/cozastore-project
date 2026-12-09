@@ -283,7 +283,7 @@ try {
     <?php endif; ?>
 </div>
 </div>
-<?php include 'includes/footer.php'; ?>
+<?php include '../includes/footer.php'; ?>
  
     <div class="btn-back-to-top" id="myBtn"> 
         <span class="symbol-btn-back-to-top"><i class="zmdi zmdi-chevron-up"></i></span> 

@@ -42,9 +42,6 @@ if (empty($footer_categories)) {
                         <a href="<?php echo $base_path; ?>customer/my-orders.php" class="stext-107 cl7 hov-cl1 trans-04">Track Order</a>
                     </li>
                     <li class="p-b-10">
-                        <a href="<?php echo $base_path; ?>about.php#returns" class="stext-107 cl7 hov-cl1 trans-04">Returns & Refunds</a>
-                    </li>
-                    <li class="p-b-10">
                         <a href="<?php echo $base_path; ?>about.php#shipping" class="stext-107 cl7 hov-cl1 trans-04">Shipping Info</a>
                     </li>
                     <li class="p-b-10">
@@ -57,7 +54,7 @@ if (empty($footer_categories)) {
             <div class="col-sm-6 col-lg-3 p-b-50">
                 <h4 class="stext-301 cl0 p-b-30">GET IN TOUCH</h4>
                 <p class="stext-107 cl7 size-201">
-                    Any questions? Let us know in store at 8th floor, 379 Hudson St, New York, NY 10018 or call us on (+1) 96 716 6879 <a href="mailto:support@cozastore.site.je" class="cl7 hov-cl1">support@cozastore.site.je</a>
+                  Any questions? Let us know in store at 8th floor, 379 Hudson St, New York, NY 10018 or call us on (+1) 96 716 6879 <a href="mailto:support@cozastore.site.je" class="cl7 hov-cl1">support@cozastore.site.je</a>
                 </p>
                 <div class="p-t-27">
                     <a href="https://facebook.com" target="_blank" rel="noopener" class="fs-18 cl7 hov-cl1 trans-04 m-r-16"><i class="fa fa-facebook"></i></a>
