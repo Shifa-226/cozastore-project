@@ -1,0 +1,25 @@
+
+# Environment and secret files
+.env
+.env.*
+
+# Windows temporary files
+Thumbs.db
+Desktop.ini
+
+# VS Code local settings
+.vscode/
+
+# GitHub practice project
+my-first-website/
+
+# Archive files (original folders are present)
+fonts.zip
+images.zip
+js.zip
+uploads.zip
+vendor.zip
+
+# Database credentials
+config/db.php
+hash.php
