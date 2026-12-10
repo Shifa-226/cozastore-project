@@ -216,11 +216,11 @@ try {
 					</div>
 
 					<div class="right-top-bar flex-w h-full">
-						<a href="#" class="flex-c-m trans-04 p-lr-25">
+						<a href="contact.php" class="flex-c-m trans-04 p-lr-25">
 							Help & FAQs
 						</a>
 
-						<a href="../../customer/profile.php" class="flex-c-m trans-04 p-lr-25">
+						<a href="profile.php" class="flex-c-m trans-04 p-lr-25">
 							My Account
 						</a>
 
@@ -287,7 +287,7 @@ try {
                                        <i class="zmdi zmdi-account"></i>
                                     </a>
                                     <ul class="sub-menu">
-                                        <li><a href="../../customer/profile.php">My Profile</a></li>
+                                        <li><a href="profile.php">My Profile</a></li>
                                         <li><a href="../../customer/my-orders.php">Purchase History</a></li>
                                         <li><a href="logout.php">Logout</a></li>
                                     </ul>
