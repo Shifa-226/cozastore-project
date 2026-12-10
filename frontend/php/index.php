@@ -3,10 +3,7 @@ session_start();
 require_once '../../config/db.php';
 
 // Check or mimic active user session status
-if (!isset($_SESSION['user_id'])){
-    $_SESSION['user_id'] = 1;
-}
-$user_id = $_SESSION['user_id'];
+$user_id = $_SESSION['user_id'] ?? null;
 
 // ===================================================
 // DYNAMIC FEATURE: CALCULATE LIVE WISHLIST COUNTER
