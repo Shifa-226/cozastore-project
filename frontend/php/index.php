@@ -9,17 +9,19 @@ $user_id = $_SESSION['user_id'] ?? null;
 // DYNAMIC FEATURE: CALCULATE LIVE WISHLIST COUNTER
 // ===================================================
 $wishlist_count = 0;
-try {
-    $count_stmt = $pdo->prepare("
-        SELECT COUNT(*) 
-        FROM wishlist w
-        JOIN products p ON w.product_id = p.id
+if ($user_id !== null){
+    try {
+        $count_stmt = $pdo->prepare("
+            SELECT COUNT(*) 
+            FROM wishlist w
+            JOIN products p ON w.product_id = p.id
         WHERE w.user_id = :user_id AND p.status = 1
     ");
     $count_stmt->execute([':user_id' => $user_id]);
     $wishlist_count = (int)$count_stmt->fetchColumn();
 } catch (PDOException $e) {
     $wishlist_count = 0;
+}
 }
 
 // === CART COUNTER ===
@@ -217,9 +219,10 @@ try {
 							Help & FAQs
 						</a>
 
-						<a href="profile.php" class="flex-c-m trans-04 p-lr-25">
-							My Account
-						</a>
+						<a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php'; ?>"
+                           class="flex-c-m trans-04 p-lr-25">
+                           My Account
+                        </a>
 
 						<a href="#" class="flex-c-m trans-04 p-lr-25">
 							EN
@@ -278,11 +281,11 @@ try {
                            <i class="zmdi zmdi-favorite-outline"></i>
                         </a>
 						<div>
-                        <a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php'; ?>"class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11"
-                           style="font-size: 24px;">
-                           <i class="zmdi zmdi-account"></i>
-                        </a>
-    
+                          <a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php'; ?>"
+                             class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11"
+                             style="font-size: 24px;">
+                               <i class="zmdi zmdi-account"></i>
+                           </a>
                         </div>
                     </div>
 				</nav>
