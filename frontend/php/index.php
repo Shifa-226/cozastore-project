@@ -278,22 +278,11 @@ try {
                            <i class="zmdi zmdi-favorite-outline"></i>
                         </a>
 						<div>
-                            <ul class="main-menu menu-session">
-                                <li>
-    <a href="<?php echo isset($_SESSION['user_id']) ? 'profile.php' : '../../customer/login.php'; ?>"
-       class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11"
-       style="font-size: 24px;">
-        <i class="zmdi zmdi-account"></i>
-    </a>
-    <ul class="sub-menu">
-        <li>
-            <a href="<?php echo isset($_SESSION['user_id']) ? 'profile.php' : '../../customer/login.php'; ?>">
-                My Profile
-            </a>
-        </li>
-    </ul>
-</li>
-                            </ul>
+                        <a href="<?php echo isset($_SESSION['user_id']) ? 'profile.php' : '../../customer/login.php'; ?>"class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11"
+                           style="font-size: 24px;">
+                           <i class="zmdi zmdi-account"></i>
+                        </a>
+    
                         </div>
                     </div>
 				</nav>
