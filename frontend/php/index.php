@@ -730,7 +730,7 @@ try {
                         $clean_category = str_replace(' ', '-', $clean_category);
                         ?>
                         
-                        <div class="col-sm-6 col-md-4 col-lg-3 p-b-35 isotope-item <?php echo htmlspecialchars($clean_category); ?>">
+                        <div class="col-sm-6 col-md-4 col-lg-3 p-b-15 isotope-item <?php echo htmlspecialchars($clean_category); ?>">
                             <div class="block2">
                                 <div class="block2-pic hov-img0">
                                     <?php 
