@@ -278,7 +278,7 @@ try {
                            <i class="zmdi zmdi-favorite-outline"></i>
                         </a>
 						<div>
-                        <a href="<?php echo isset($_SESSION['user_id']) ? 'profile.php' : '../../customer/login.php'; ?>"class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11"
+                        <a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php'; ?>"class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11"
                            style="font-size: 24px;">
                            <i class="zmdi zmdi-account"></i>
                         </a>
