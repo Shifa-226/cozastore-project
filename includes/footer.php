@@ -1,6 +1,12 @@
 <?php
 // Automatically detect if the current page is inside a subfolder like /customer/
-$base_path = (basename(dirname($_SERVER['PHP_SELF'])) === 'customer') ? '../' : '';
+$base_path = '';
+
+if (strpos($_SERVER['PHP_SELF'], '/customer/') !== false || strpos($_SERVER['PHP_SELF'], '/backend/') !== false) {
+    $base_path = '../';
+} elseif (strpos($_SERVER['PHP_SELF'], '/frontend/php/') !== false) {
+    $base_path = '../../';
+}
 
 // Fetch dynamic categories from your products table
 $footer_categories = [];
@@ -26,7 +32,7 @@ if (empty($footer_categories)) {
                 <ul>
                     <?php foreach ($footer_categories as $cat): ?>
                         <li class="p-b-10">
-                            <a href="<?php echo $base_path; ?>product.php?category=<?php echo urlencode(strtolower($cat)); ?>" class="stext-107 cl7 hov-cl1 trans-04">
+                            <a href="<?php echo $base_path; ?>frontend/php/product.php?category=<?php echo urlencode(strtolower($cat)); ?>" class="stext-107 cl7 hov-cl1 trans-04">
                                 <?php echo htmlspecialchars(ucfirst($cat)); ?>
                             </a>
                         </li>
@@ -42,10 +48,10 @@ if (empty($footer_categories)) {
                         <a href="<?php echo $base_path; ?>customer/my-orders.php" class="stext-107 cl7 hov-cl1 trans-04">Track Order</a>
                     </li>
                     <li class="p-b-10">
-                        <a href="<?php echo $base_path; ?>about.php#shipping" class="stext-107 cl7 hov-cl1 trans-04">Shipping Info</a>
+                        <a href="<?php echo $base_path; ?>frontend/php/about.php#shipping" class="stext-107 cl7 hov-cl1 trans-04">Shipping Info</a>
                     </li>
                     <li class="p-b-10">
-                        <a href="<?php echo $base_path; ?>contact.php" class="stext-107 cl7 hov-cl1 trans-04">FAQs & Support</a>
+                        <a href="<?php echo $base_path; ?>frontend/php/contact.php" class="stext-107 cl7 hov-cl1 trans-04">FAQs & Support</a>
                     </li>
                 </ul>
             </div>
@@ -84,25 +90,25 @@ if (empty($footer_categories)) {
         <div class="p-t-40">
             <div class="flex-c-m flex-w p-b-18">
                 <a href="#paymentInfoModal" data-toggle="modal" data-bs-toggle="modal" class="m-all-1" title="PayPal Accepted">
-                    <img src="<?php echo $base_path; ?>images/icons/icon-pay-01.png" alt="PayPal">
+                    <img src="<?php echo $base_path; ?>assests/images/icons/icon-pay-01.png" alt="PayPal">
                 </a>
                 <a href="#paymentInfoModal" data-toggle="modal" data-bs-toggle="modal" class="m-all-1" title="VISA Accepted">
-                    <img src="<?php echo $base_path; ?>images/icons/icon-pay-02.png" alt="VISA">
+                    <img src="<?php echo $base_path; ?>assests/images/icons/icon-pay-02.png" alt="VISA">
                 </a>
                 <a href="#paymentInfoModal" data-toggle="modal" data-bs-toggle="modal" class="m-all-1" title="MasterCard Accepted">
-                    <img src="<?php echo $base_path; ?>images/icons/icon-pay-03.png" alt="MasterCard">
+                    <img src="<?php echo $base_path; ?>assests/images/icons/icon-pay-03.png" alt="MasterCard">
                 </a>
                 <a href="#paymentInfoModal" data-toggle="modal" data-bs-toggle="modal" class="m-all-1" title="American Express Accepted">
-                    <img src="<?php echo $base_path; ?>images/icons/icon-pay-04.png" alt="American Express">
+                    <img src="<?php echo $base_path; ?>assests/images/icons/icon-pay-04.png" alt="American Express">
                 </a>
                 <a href="#paymentInfoModal" data-toggle="modal" data-bs-toggle="modal" class="m-all-1" title="Discover Accepted">
-                    <img src="<?php echo $base_path; ?>images/icons/icon-pay-05.png" alt="Discover">
+                    <img src="<?php echo $base_path; ?>assests/images/icons/icon-pay-05.png" alt="Discover">
                 </a>
             </div>
             <p class="stext-107 cl6 txt-center">
                 Copyright © <?php echo date('Y'); ?> CozaStore. All rights reserved. | 
-                <a href="<?php echo $base_path; ?>about.php#privacy" class="cl6 hov-cl1">Privacy Policy</a> · 
-                <a href="<?php echo $base_path; ?>about.php#terms" class="cl6 hov-cl1">Terms of Service</a>
+                <a href="<?php echo $base_path; ?>frontend/php/about.php#privacy" class="cl6 hov-cl1">Privacy Policy</a> · 
+                <a href="<?php echo $base_path; ?>frontend/php/about.php#terms" class="cl6 hov-cl1">Terms of Service</a>
             </p>
         </div>
     </div>
@@ -139,7 +145,6 @@ if (empty($footer_categories)) {
     </div>
 </div>
     </div>
-</footer>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -158,7 +163,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const formData = new FormData();
         formData.append('email', emailInput.value);
 
-        fetch('<?php echo $base_path; ?>subscribe.php', {
+        fetch('<?php echo $base_path; ?>frontend/php/subscribe.php', {
             method: 'POST',
             body: formData
         })

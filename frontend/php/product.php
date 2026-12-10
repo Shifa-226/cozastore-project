@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once 'config/db.php';
+require_once '../../config/db.php';
 
 if (!isset($_SESSION['user_id'])) {
     $_SESSION['user_id'] = 1;
@@ -118,34 +118,34 @@ try {
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 <!--===============================================================================================-->	
-	<link rel="icon" type="image/png" href="images/icons/favicon.png"/>
+	<link rel="icon" type="image/png" href="../../assests/images/icons/favicon.png"/>
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="vendor/bootstrap/css/bootstrap.min.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/vendor/bootstrap/css/bootstrap.min.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="fonts/font-awesome-4.7.0/css/font-awesome.min.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/fonts/font-awesome-4.7.0/css/font-awesome.min.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="fonts/iconic/css/material-design-iconic-font.min.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/fonts/iconic/css/material-design-iconic-font.min.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="fonts/linearicons-v1.0.0/icon-font.min.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/fonts/linearicons-v1.0.0/icon-font.min.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="vendor/animate/animate.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/vendor/animate/animate.css">
 <!--===============================================================================================-->	
-	<link rel="stylesheet" type="text/css" href="vendor/css-hamburgers/hamburgers.min.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/vendor/css-hamburgers/hamburgers.min.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="vendor/animsition/css/animsition.min.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/vendor/animsition/css/animsition.min.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="vendor/select2/select2.min.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/vendor/select2/select2.min.css">
 <!--===============================================================================================-->	
-	<link rel="stylesheet" type="text/css" href="vendor/daterangepicker/daterangepicker.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/vendor/daterangepicker/daterangepicker.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="vendor/slick/slick.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/vendor/slick/slick.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="vendor/MagnificPopup/magnific-popup.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/vendor/MagnificPopup/magnific-popup.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="vendor/perfect-scrollbar/perfect-scrollbar.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/vendor/perfect-scrollbar/perfect-scrollbar.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="css/util.css">
-	<link rel="stylesheet" type="text/css" href="css/main.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/css/util.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/css/main.css">
 <!--===============================================================================================-->
 </head>
 <body class="animsition">
@@ -163,7 +163,7 @@ try {
 
 					<div class="right-top-bar flex-w h-full">
 						<a href="#" class="flex-c-m trans-04 p-lr-25">Help & FAQs</a>
-						<a href="profile.php" class="flex-c-m trans-04 p-lr-25">My Account</a>
+						<a href="../../customer/profile.php" class="flex-c-m trans-04 p-lr-25">My Account</a>
 						<a href="#" class="flex-c-m trans-04 p-lr-25">EN</a>
 						<a href="#" class="flex-c-m trans-04 p-lr-25">USD</a>
 					</div>
@@ -174,7 +174,7 @@ try {
 				<nav class="limiter-menu-desktop container">
 					<!-- Logo desktop -->		
 					<a href="index.php" class="logo">
-						<img src="images/icons/logo-01.png" alt="IMG-LOGO">
+						<img src="../../assests/images/icons/logo-01.png" alt="IMG-LOGO">
 					</a>
 
 					<!-- Menu desktop -->
@@ -205,13 +205,13 @@ try {
                         <div>
                             <ul class="main-menu menu-session">
                                 <li>
-                                    <a href="profile.php" class="icon-header-item cl2 hov-cl1 trans-04 p-l-10 p-r-22" style="font-size: 24px;">
+                                    <a href="../../customer/profile.php" class="icon-header-item cl2 hov-cl1 trans-04 p-l-10 p-r-22" style="font-size: 24px;">
                                        <i class="zmdi zmdi-account"></i>
                                     </a>
                                     <ul class="sub-menu">
-                                        <li><a href="profile.php">My Profile</a></li>
-                                        <li><a href="customer/my-orders.php">Purchase History</a></li>
-                                        <li><a href="customer/logout.php">Logout</a></li>
+                                        <li><a href="../../customer/profile.php">My Profile</a></li>
+                                        <li><a href="../../customer/my-orders.php">Purchase History</a></li>
+                                        <li><a href="logout.php">Logout</a></li>
                                     </ul>
                                 </li>
                             </ul>
@@ -224,7 +224,7 @@ try {
 		<!-- Header Mobile -->
 		<div class="wrap-header-mobile">
 			<div class="logo-mobile">
-				<a href="index.php"><img src="images/icons/logo-01.png" alt="IMG-LOGO"></a>
+				<a href="index.php"><img src="../../assests/images/icons/logo-01.png" alt="IMG-LOGO"></a>
 			</div>
 
 			<div class="wrap-icon-header flex-w flex-r-m m-r-15">
@@ -235,7 +235,7 @@ try {
 				<a href="wishlist.php" class="dis-block icon-header-item cl2 hov-cl1 trans-04 p-r-11 p-l-10 icon-header-noti" data-notify="<?php echo $wishlist_count; ?>">
 					<i class="zmdi zmdi-favorite-outline"></i>
 				</a>
-				<a href="profile.php" class="icon-header-item cl2 hov-cl1 trans-04 p-r-11 p-l-22">
+				<a href="../../customer/profile.php" class="icon-header-item cl2 hov-cl1 trans-04 p-r-11 p-l-22">
                     <i class="zmdi zmdi-account"></i>
                 </a>
 			</div>
@@ -254,7 +254,7 @@ try {
 				<li>
 					<div class="right-top-bar flex-w h-full">
 						<a href="#" class="flex-c-m p-lr-10 trans-04">Help & FAQs</a>
-						<a href="profile.php" class="flex-c-m p-lr-10 trans-04">My Account</a>
+						<a href="../../customer/profile.php" class="flex-c-m p-lr-10 trans-04">My Account</a>
 						<a href="#" class="flex-c-m p-lr-10 trans-04">EN</a>
 						<a href="#" class="flex-c-m p-lr-10 trans-04">USD</a>
 					</div>
@@ -274,7 +274,7 @@ try {
 		<div class="modal-search-header flex-c-m trans-04 js-hide-modal-search">
 			<div class="container-search-header">
 				<button class="flex-c-m btn-hide-modal-search trans-04 js-hide-modal-search">
-					<img src="images/icons/icon-close2.png" alt="CLOSE">
+					<img src="../../assests/images/icons/icon-close2.png" alt="CLOSE">
 				</button>
 
 				<form class="wrap-search-header flex-w p-l-15" action="product.php" method="GET">
@@ -323,11 +323,11 @@ try {
                     ?>
                         <li class="header-cart-item flex-w flex-t m-b-12">
                             <div class="header-cart-item-img">
-                               <img src="uploads/products/<?php echo rawurlencode($imgFile); ?>" alt="Product Image">
+                               <img src="../../uploads/products/<?php echo rawurlencode($imgFile); ?>" alt="Product Image">
                             </div>
 
                             <div class="header-cart-item-txt p-t-8">
-                                <a href="customer/product_details.php?id=<?php echo $pid; ?>" class="header-cart-item-name m-b-18 hov-cl1 trans-04">
+                                <a href="../../customer/product_details.php?id=<?php echo $pid; ?>" class="header-cart-item-name m-b-18 hov-cl1 trans-04">
                                     <?php echo htmlspecialchars($db_prod['name']); ?>
                                 </a>
 
@@ -360,7 +360,7 @@ try {
                             View Cart
                         </a>
 
-                        <a href="shoping-cart.php" class="flex-c-m stext-101 cl0 size-107 bg3 bor2 hov-btn3 p-lr-15 trans-04 m-b-10">
+                        <a href="../../customer/checkout.php" class="flex-c-m stext-101 cl0 size-107 bg3 bor2 hov-btn3 p-lr-15 trans-04 m-b-10">
                             Check Out
                         </a>
                     </div>
@@ -463,7 +463,7 @@ try {
                                         <div class="carousel-inner">
                                             <?php foreach ($product_images as $index => $img): ?>
                                                 <div class="carousel-item <?php echo ($index === 0) ? 'active' : ''; ?>">
-                                                    <img class="d-block w-100" src="uploads/products/<?php echo rawurlencode($img); ?>" alt="<?php echo htmlspecialchars($item['name']); ?>" style="object-fit: cover; height: 330px;">
+                                                    <img class="d-block w-100" src="../../uploads/products/<?php echo rawurlencode($img); ?>" alt="<?php echo htmlspecialchars($item['name']); ?>" style="object-fit: cover; height: 330px;">
                                                 </div>
                                             <?php endforeach; ?>
                                         </div>
@@ -477,14 +477,14 @@ try {
                                         <?php endif; ?>
                                     </div>
 
-                                    <a href="customer/product_details.php?id=<?php echo intval($item['id']); ?>" class="block2-btn flex-c-m stext-103 cl2 size-102 bg0 bor2 hov-btn1 p-lr-15 trans-04">
+                                    <a href="../../customer/product_details.php?id=<?php echo intval($item['id']); ?>" class="block2-btn flex-c-m stext-103 cl2 size-102 bg0 bor2 hov-btn1 p-lr-15 trans-04">
                                         Quick View
                                     </a>
                                 </div>
 
                                 <div class="block2-txt flex-w flex-t p-t-14">
                                     <div class="block2-txt-child1 flex-col-l ">
-                                        <a href="customer/product_details.php?id=<?php echo intval($item['id']); ?>" class="stext-104 cl4 hov-cl1 trans-04 js-name-b2 p-b-6">
+                                        <a href="../../customer/product_details.php?id=<?php echo intval($item['id']); ?>" class="stext-104 cl4 hov-cl1 trans-04 js-name-b2 p-b-6">
                                             <?php echo htmlspecialchars($item['name']); ?>
                                         </a>
                                         <span class="stext-105 cl3">
@@ -496,12 +496,12 @@ try {
                                             <input type="hidden" name="product_id" value="<?php echo intval($item['id']); ?>">
                                             <?php if ($is_in_wishlist): ?>
                                                 <a href="wishlist.php" class="dis-block pos-relative" title="View in Wishlist">
-                                                    <img class="dis-block trans-04" src="images/icons/icon-heart-02.png" alt="ICON">
+                                                    <img class="dis-block trans-04" src="../../assests/images/icons/icon-heart-02.png" alt="ICON">
                                                 </a>
                                             <?php else: ?>
                                                 <button type="submit" style="background: none; border: none; padding: 0; cursor: pointer;" class="btn-addwish-b2 dis-block pos-relative" title="Add to Wishlist">
-                                                    <img class="icon-heart1 dis-block trans-04" src="images/icons/icon-heart-01.png" alt="ICON">
-                                                    <img class="icon-heart2 dis-block trans-04 ab-t-l" src="images/icons/icon-heart-02.png" alt="ICON">
+                                                    <img class="icon-heart1 dis-block trans-04" src="../../assests/images/icons/icon-heart-01.png" alt="ICON">
+                                                    <img class="icon-heart2 dis-block trans-04 ab-t-l" src="../../assests/images/icons/icon-heart-02.png" alt="ICON">
                                                 </button>
                                             <?php endif; ?>
                                         </form>
@@ -527,7 +527,7 @@ try {
 	</div>
 
 	<!-- Footer -->
-	<?php include 'includes/footer.php'; ?>
+	<?php include '../../includes/footer.php'; ?>
 
 	<!-- Back to top -->
 	<div class="btn-back-to-top" id="myBtn">
@@ -535,14 +535,14 @@ try {
 	</div>
 
 <!--===============================================================================================-->	
-	<script src="vendor/jquery/jquery-3.2.1.min.js"></script>
+	<script src="../../assests/vendor/jquery/jquery-3.2.1.min.js"></script>
 <!--===============================================================================================-->
-	<script src="vendor/animsition/js/animsition.min.js"></script>
+	<script src="../../assests/vendor/animsition/js/animsition.min.js"></script>
 <!--===============================================================================================-->
-	<script src="vendor/bootstrap/js/popper.js"></script>
-	<script src="vendor/bootstrap/js/bootstrap.min.js"></script>
+	<script src="../../assests/vendor/bootstrap/js/popper.js"></script>
+	<script src="../../assests/vendor/bootstrap/js/bootstrap.min.js"></script>
 <!--===============================================================================================-->
-	<script src="vendor/select2/select2.min.js"></script>
+	<script src="../../assests/vendor/select2/select2.min.js"></script>
 	<script>
 		$(".js-select2").each(function(){
 			$(this).select2({
@@ -552,21 +552,20 @@ try {
 		});
 	</script>
 <!--===============================================================================================-->
-	<script src="vendor/daterangepicker/moment.min.js"></script>
-	<script src="vendor/daterangepicker/daterangepicker.js"></script>
+	<script src="../../assests/vendor/daterangepicker/moment.min.js"></script>
+	<script src="../../assests/vendor/daterangepicker/daterangepicker.js"></script>
 <!--===============================================================================================-->
-	<script src="vendor/slick/slick.min.js"></script>
-	<script src="js/slick-custom.js"></script>
+	<script src="../../assests/vendor/slick/slick.min.js"></script>
+	<script src="../../assests/js/slick-custom.js"></script>
 <!--===============================================================================================-->
-	<script src="vendor/parallax100/parallax100.js"></script>
+	<script src="../../assests/vendor/parallax100/parallax100.js"></script>
 	<script>
         $('.parallax100').parallax100();
 	</script>
 <!--===============================================================================================-->
-	<script src="vendor/MagnificPopup/jquery.magnific-popup.min.js"></script>
+	<script src="../../assests/vendor/MagnificPopup/jquery.magnific-popup.min.js"></script>
 	<script>
-		$('.gallery-lb').each(function() {
-			$(this).magnificPopup({
+		$('.gallery-lb').each(function() {$(this).magnificPopup({
 		        delegate: 'a',
 		        type: 'image',
 		        gallery: { enabled:true },
@@ -575,15 +574,14 @@ try {
 		});
 	</script>
 <!--===============================================================================================-->
-	<script src="vendor/isotope/isotope.pkgd.min.js"></script>
+	<script src="../../assests/vendor/isotope/isotope.pkgd.min.js"></script>
 <!--===============================================================================================-->
-	<script src="vendor/sweetalert/sweetalert.min.js"></script>
+	<script src="../../assests/vendor/sweetalert/sweetalert.min.js"></script>
 <!--===============================================================================================-->
-	<script src="vendor/perfect-scrollbar/perfect-scrollbar.min.js"></script>
+	<script src="../../assests/vendor/perfect-scrollbar/perfect-scrollbar.min.js"></script>
 	<script>
 		$('.js-pscroll').each(function(){
-			$(this).css('position','relative');
-			$(this).css('overflow','hidden');
+			$(this).css('position','relative');$(this).css('overflow','hidden');
 			var ps = new PerfectScrollbar(this, {
 				wheelSpeed: 1,
 				scrollingThreshold: 1000,
@@ -593,7 +591,7 @@ try {
 		});
 	</script>
 <!--===============================================================================================-->
-    <script src="js/main.js"></script>
+    <script src="../../assests/js/main.js"></script>
 
 </body>
 </html>

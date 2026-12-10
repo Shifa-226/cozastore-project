@@ -4,7 +4,6 @@ ini_set('display_startup_errors', 1);
 error_reporting(E_ALL); 
  
 session_start(); 
-// ... rest of your code 
  
 // 1. Security Check: Block guests 
 if (!isset($_SESSION['user_id'])) { 
@@ -36,21 +35,21 @@ try {
 <head> 
     <meta charset="UTF-8"> 
     <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
-    <title>My Purchases &amp; Orders</title> 
+    <title>My Purchases & Orders</title> 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="icon" type="image/png" href="../images/icons/favicon.png"/>
-    <link rel="stylesheet" type="text/css" href="../vendor/bootstrap/css/bootstrap.min.css">
-    <link rel="stylesheet" type="text/css" href="../fonts/font-awesome-4.7.0/css/font-awesome.min.css">
-    <link rel="stylesheet" type="text/css" href="../fonts/iconic/css/material-design-iconic-font.min.css">
-    <link rel="stylesheet" type="text/css" href="../fonts/linearicons-v1.0.0/icon-font.min.css">
-    <link rel="stylesheet" type="text/css" href="../vendor/animate/animate.css">
-    <link rel="stylesheet" type="text/css" href="../vendor/css-hamburgers/hamburgers.min.css">
-    <link rel="stylesheet" type="text/css" href="../vendor/animsition/css/animsition.min.css">
-    <link rel="stylesheet" type="text/css" href="../vendor/select2/select2.min.css">
-    <link rel="stylesheet" type="text/css" href="../vendor/perfect-scrollbar/perfect-scrollbar.css">
-    <link rel="stylesheet" type="text/css" href="../css/util.css">
-    <link rel="stylesheet" type="text/css" href="../css/main.css">
+    <link rel="icon" type="image/png" href="../assests/images/icons/favicon.png"/>
+    <link rel="stylesheet" type="text/css" href="../assests/vendor/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="../assests/fonts/font-awesome-4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" type="text/css" href="../assests/fonts/iconic/css/material-design-iconic-font.min.css">
+    <link rel="stylesheet" type="text/css" href="../assests/fonts/linearicons-v1.0.0/icon-font.min.css">
+    <link rel="stylesheet" type="text/css" href="../assests/vendor/animate/animate.css">
+    <link rel="stylesheet" type="text/css" href="../assests/vendor/css-hamburgers/hamburgers.min.css">
+    <link rel="stylesheet" type="text/css" href="../assests/vendor/animsition/css/animsition.min.css">
+    <link rel="stylesheet" type="text/css" href="../assests/vendor/select2/select2.min.css">
+    <link rel="stylesheet" type="text/css" href="../assests/vendor/perfect-scrollbar/perfect-scrollbar.css">
+    <link rel="stylesheet" type="text/css" href="../assests/css/util.css">
+    <link rel="stylesheet" type="text/css" href="../assests/css/main.css">
     <link href="https://fonts.googleapis.com/css?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style> 
         body { background-color: #f8f9fa; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; } 
@@ -77,7 +76,7 @@ try {
                     </div> 
                     <div class="right-top-bar flex-w h-full"> 
                         <a href="#" class="flex-c-m trans-04 p-lr-25">Help & FAQs</a> 
-                        <a href="#" class="flex-c-m trans-04 p-lr-25">My Account</a> 
+                        <a href="profile.php" class="flex-c-m trans-04 p-lr-25">My Account</a> 
                         <a href="#" class="flex-c-m trans-04 p-lr-25">EN</a> 
                         <a href="#" class="flex-c-m trans-04 p-lr-25">USD</a> 
                     </div> 
@@ -86,87 +85,85 @@ try {
  
             <div class="wrap-menu-desktop how-shadow1"> 
                 <nav class="limiter-menu-desktop container"> 
-                    <a href="../index.php" class="logo"> 
-                        <img src="../images/icons/logo-01.png" alt="IMG-LOGO"> 
+                    <a href="../frontend/php/index.php" class="logo"> 
+                        <img src="../assests/images/icons/logo-01.png" alt="IMG-LOGO"> 
                     </a> 
  
                     <div class="menu-desktop"> 
                         <ul class="main-menu"> 
-                            <li><a href="../index.php">Home</a></li> 
-                            <li><a href="../product.php">Shop</a></li> 
-                            <li><a href="../blog.php">Blog</a></li> 
-                            <li><a href="../about.php">About</a></li> 
-                            <li><a href="../contact.php">Contact</a></li> 
+                            <li><a href="../frontend/php/index.php">Home</a></li> 
+                            <li><a href="../frontend/php/product.php">Shop</a></li> 
+                            <li><a href="../frontend/php/blog.php">Blog</a></li> 
+                            <li><a href="../frontend/php/about.php">About</a></li> 
+                            <li><a href="../frontend/php/contact.php">Contact</a></li> 
                         </ul> 
                     </div> 
  
-                 
- 
-        <?php
-                if (session_status() === PHP_SESSION_NONE) {
-                    session_start();
-                }
-                $cart_count_nav = 0;
-                if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
-                    foreach ($_SESSION['cart'] as $item) {
-                        $cart_count_nav += isset($item['quantity']) ? (int)$item['quantity']: 1;
+                    <?php
+                    if (session_status() === PHP_SESSION_NONE) {
+                        session_start();
                     }
-                }
-                $wishlist_count_nav = 0;
-                if (isset($_SESSION['user_id'])) {
-                    $user_id_nav = $_SESSION['user_id'];
-                    try {
-                        $count_stmt_nav = $pdo->prepare("SELECT COUNT(*) FROM wishlist WHERE user_id = :user_id");
-                        $count_stmt_nav->execute(['user_id' => $user_id_nav]); 
-                        $wishlist_count_nav = (int)$count_stmt_nav->fetchColumn();
-                    } catch (PDOException $e) {
-                        $wishlist_count_nav = 0;
+                    $cart_count_nav = 0;
+                    if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
+                        foreach ($_SESSION['cart'] as $item) {
+                            $cart_count_nav += isset($item['quantity']) ? (int)$item['quantity']: 1;
+                        }
                     }
-                }
-                ?>
-                <div class="wrap-icon-header flex-w flex-r-m">
-                    <a href="../shoping-cart.php" class="icon-header-item cl2 hov-cl1 trans-04 p-l-22 p-r-11 icon-header-noti js-show-cart" data-notify="<?php echo $cart_count_nav; ?>">
-                        <i class="zmdi zmdi-shopping-cart"></i>
-                    </a>
-                    <a href="../wishlist.php" class="dis-block icon-header-item cl2 hov-cl1 trans-04 p-l-22 p-r-11 icon-header-noti" data-notify="<?php echo $wishlist_count_nav; ?>">
-                        <i class="zmdi zmdi-favorite-outline"></i>
-                    </a>
-                    <div>
-                        <ul class="main-menu menu-session">
-                            <li>
-                                <a href="../profile.php" class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11" style="font-size: 24px;">
-                                   <i class="zmdi zmdi-account"></i>
-                                </a>
-                                <ul class="sub-menu">
-                                    <li><a href="../profile.php">My Profile</a></li>
-                                    <li><a href="my-orders.php">Purchase History</a></li>
-                                    <li><a href="logout.php">Logout</a></li>
-                                </ul>
-                            </li>
-                        </ul>
+                    $wishlist_count_nav = 0;
+                    if (isset($_SESSION['user_id'])) {
+                        $user_id_nav = $_SESSION['user_id'];
+                        try {
+                            $count_stmt_nav = $pdo->prepare("SELECT COUNT(*) FROM wishlist WHERE user_id = :user_id");
+                            $count_stmt_nav->execute(['user_id' => $user_id_nav]); 
+                            $wishlist_count_nav = (int)$count_stmt_nav->fetchColumn();
+                        } catch (PDOException $e) {
+                            $wishlist_count_nav = 0;
+                        }
+                    }
+                    ?>
+                    <div class="wrap-icon-header flex-w flex-r-m">
+                        <a href="../frontend/php/shoping-cart.php" class="icon-header-item cl2 hov-cl1 trans-04 p-l-22 p-r-11 icon-header-noti js-show-cart" data-notify="<?php echo $cart_count_nav; ?>">
+                            <i class="zmdi zmdi-shopping-cart"></i>
+                        </a>
+                        <a href="../frontend/php/wishlist.php" class="dis-block icon-header-item cl2 hov-cl1 trans-04 p-l-22 p-r-11 icon-header-noti" data-notify="<?php echo $wishlist_count_nav; ?>">
+                            <i class="zmdi zmdi-favorite-outline"></i>
+                        </a>
+                        <div>
+                            <ul class="main-menu menu-session">
+                                <li>
+                                    <a href="profile.php" class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11" style="font-size: 24px;">
+                                       <i class="zmdi zmdi-account"></i>
+                                    </a>
+                                    <ul class="sub-menu">
+                                        <li><a href="profile.php">My Profile</a></li>
+                                        <li><a href="my-orders.php">Purchase History</a></li>
+                                        <li><a href="../frontend/php/logout.php">Logout</a></li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </div>
                     </div>
-                </div>
-            </nav>
+                </nav>
+            </div>
         </div>
-    </div>
-    <div class="wrap-header-mobile">
-        <div class="logo-mobile">
-            <a href="index.php"><img src="images/icons/logo-01.png" alt="IMG-LOGO"></a>
+        <div class="wrap-header-mobile">
+            <div class="logo-mobile">
+                <a href="../frontend/php/index.php"><img src="../assests/images/icons/logo-01.png" alt="IMG-LOGO"></a>
+            </div>
+            <div class="btn-show-menu-mobile hamburger hamburger--squeeze">
+                <span class="hamburger-box"><span class="hamburger-inner"></span></span>
+            </div>
         </div>
-        <div class="btn-show-menu-mobile hamburger hamburger--squeeze">
-            <span class="hamburger-box"><span class="hamburger-inner"></span></span>
+        <div class="menu-mobile">
+            <ul class="main-menu-m">
+                <li><a href="../frontend/php/index.php">Home</a></li>
+                <li><a href="../frontend/php/product.php">Shop</a></li>
+                <li><a href="../frontend/php/blog.php">Blog</a></li>
+                <li><a href="../frontend/php/about.php">About</a></li>
+                <li><a href="../frontend/php/contact.php">Contact</a></li>
+            </ul>
         </div>
-    </div>
-    <div class="menu-mobile">
-        <ul class="main-menu-m">
-            <li><a href="index.php">Home</a></li>
-            <li><a href="product.php">Shop</a></li>
-            <li><a href="blog.php">Blog</a></li>
-            <li><a href="about.php">About</a></li>
-            <li><a href="contact.php">Contact</a></li>
-        </ul>
-    </div>
-</header>
+    </header>
  
 <div class="container order-container"> 
      
@@ -175,7 +172,7 @@ try {
             <h2 class="fw-bold text-dark m-0">Purchase History</h2> 
             <p class="text-muted m-0">Track and view your recent store orders</p> 
         </div> 
-        <a href="../index.php" class="btn btn-outline-dark rounded-pill px-4 btn-sm fw-bold"> 
+        <a href="../frontend/php/index.php" class="btn btn-outline-dark rounded-pill px-4 btn-sm fw-bold"> 
             <i class="fa-solid fa-house me-2"></i>Continue Shopping 
         </a> 
     </div> 
@@ -190,7 +187,7 @@ try {
             <h4 class="fw-bold">No Orders Found Yet</h4> 
             <p class="text-muted">You haven't placed any store orders under this account profile details yet.</p> 
             <div class="mt-3"> 
-                <a href="../index.php" class="btn btn-dark rounded-pill px-5 fw-bold">Shop Our Catalog</a> 
+                <a href="../frontend/php/index.php" class="btn btn-dark rounded-pill px-5 fw-bold">Shop Our Catalog</a> 
             </div> 
         </div> 
     <?php else: ?> 
@@ -218,7 +215,7 @@ try {
                         </span> 
                     </div> 
                     <div>
-                        <a href="../frontend_order details.php?id=<?php echo urlencode($order['id']); ?>" 
+                        <a href="../frontend/php/frontend_order details.php?id=<?php echo urlencode($order['id']); ?>" 
                            class="btn btn-outline-secondary rounded-pill px-4 btn-sm fw-bold text-decoration-none">
                             View Details
                         </a>
@@ -232,7 +229,6 @@ try {
                                   <i class="fa-solid fa-basket-shopping me-2"></i>Items Ordered
                               </h6>
             <?php
-            // Updated query to include product name (p.name)
             $items_stmt = $pdo->prepare("SELECT oi.product_id, oi.price, oi.quantity, oi.size, oi.color, p.image, p.name as product_name 
                                          FROM order_items oi 
                                          LEFT JOIN products p ON oi.product_id = p.id 
@@ -289,12 +285,12 @@ try {
         <span class="symbol-btn-back-to-top"><i class="zmdi zmdi-chevron-up"></i></span> 
     </div> 
  
-    <script src="../vendor/jquery/jquery-3.2.1.min.js"></script> 
-    <script src="../vendor/animsition/js/animsition.min.js"></script> 
-    <script src="../vendor/bootstrap/js/popper.js"></script> 
-    <script src="../vendor/bootstrap/js/bootstrap.min.js"></script> 
-    <script src="../vendor/select2/select2.min.js"></script> 
-    <script src="../vendor/perfect-scrollbar/perfect-scrollbar.min.js"></script> 
+    <script src="../assests/vendor/jquery/jquery-3.2.1.min.js"></script> 
+    <script src="../assests/vendor/animsition/js/animsition.min.js"></script> 
+    <script src="../assests/vendor/bootstrap/js/popper.js"></script> 
+    <script src="../assests/vendor/bootstrap/js/bootstrap.min.js"></script> 
+    <script src="../assests/vendor/select2/select2.min.js"></script> 
+    <script src="../assests/vendor/perfect-scrollbar/perfect-scrollbar.min.js"></script> 
     <script> 
         $('.js-pscroll').each(function(){ 
             $(this).css('position','relative'); 
@@ -309,7 +305,7 @@ try {
             }) 
         }); 
     </script> 
-    <script src="../js/main.js"></script> 
+    <script src="../assests/js/main.js"></script> 
  
     <script> 
         function swapProductView(targetSrc) { 
@@ -332,5 +328,4 @@ try {
     </script> 
  
 </body> 
-</html> 
- 
+</html>

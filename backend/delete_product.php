@@ -19,7 +19,7 @@ if (isset($_GET['id'])) {
         $product = $img_stmt->fetch();
 
         if ($product && !empty($product['image'])) {
-            $image_path = "../images/" . $product['image'];
+            $image_path = "../assests/images/" . $product['image'];
             if (file_exists($image_path)) {
                 unlink($image_path); // Erases old file asset from storage
             }

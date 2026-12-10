@@ -39,11 +39,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     if (isset($_GET['redirect']) && $_GET['redirect'] === 'checkout') {
                        // Since login.php and checkout.php are in the same folder, go straight to it
                        header("Location: checkout.php");
-                       exit(); // <--- ADDED HERE: Stops script immediately on redirect
+                       exit();
                     } else {
                        // Otherwise, step out of the customer folder back to the main homepage
-                       header("Location: ../index.php");
-                       exit(); // <--- ADDED HERE: Stops script immediately on redirect
+                       header("Location: ../frontend/php/index.php");
+                       exit();
                     }
                 } else {
                     $message = "Your account has been deactivated.";

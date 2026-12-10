@@ -10,7 +10,7 @@ $user_id = $_SESSION['user_id'];
 // Validate product ID from URL
 $product_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 if ($product_id <= 0) {
-    header("Location: ../index.php");
+    header("Location: ../frontend/php/index.php");
     exit;
 }
 
@@ -57,7 +57,7 @@ try {
 }
 
 if (!$product) {
-    header("Location: ../index.php");
+    header("Location: ../frontend/php/index.php");
     exit;
 }
 
@@ -117,37 +117,35 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 	<title><?php echo htmlspecialchars($product['name']); ?> - Product Details</title>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<!-- Resolve all relative assets (css, js, vendor, images, uploads, root links) from project root -->
-	<base href="../">
 <!--===============================================================================================-->	
-	<link rel="icon" type="image/png" href="images/icons/favicon.png"/>
+	<link rel="icon" type="image/png" href="../assests/images/icons/favicon.png"/>
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="vendor/bootstrap/css/bootstrap.min.css">
+	<link rel="stylesheet" type="text/css" href="../assests/vendor/bootstrap/css/bootstrap.min.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="fonts/font-awesome-4.7.0/css/font-awesome.min.css">
+	<link rel="stylesheet" type="text/css" href="../assests/fonts/font-awesome-4.7.0/css/font-awesome.min.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="fonts/iconic/css/material-design-iconic-font.min.css">
+	<link rel="stylesheet" type="text/css" href="../assests/fonts/iconic/css/material-design-iconic-font.min.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="fonts/linearicons-v1.0.0/icon-font.min.css">
+	<link rel="stylesheet" type="text/css" href="../assests/fonts/linearicons-v1.0.0/icon-font.min.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="vendor/animate/animate.css">
+	<link rel="stylesheet" type="text/css" href="../assests/vendor/animate/animate.css">
 <!--===============================================================================================-->	
-	<link rel="stylesheet" type="text/css" href="vendor/css-hamburgers/hamburgers.min.css">
+	<link rel="stylesheet" type="text/css" href="../assests/vendor/css-hamburgers/hamburgers.min.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="vendor/animsition/css/animsition.min.css">
+	<link rel="stylesheet" type="text/css" href="../assests/vendor/animsition/css/animsition.min.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="vendor/select2/select2.min.css">
+	<link rel="stylesheet" type="text/css" href="../assests/vendor/select2/select2.min.css">
 <!--===============================================================================================-->	
-	<link rel="stylesheet" type="text/css" href="vendor/daterangepicker/daterangepicker.css">
+	<link rel="stylesheet" type="text/css" href="../assests/vendor/daterangepicker/daterangepicker.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="vendor/slick/slick.css">
+	<link rel="stylesheet" type="text/css" href="../assests/vendor/slick/slick.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="vendor/MagnificPopup/magnific-popup.css">
+	<link rel="stylesheet" type="text/css" href="../assests/vendor/MagnificPopup/magnific-popup.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="vendor/perfect-scrollbar/perfect-scrollbar.css">
+	<link rel="stylesheet" type="text/css" href="../assests/vendor/perfect-scrollbar/perfect-scrollbar.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="css/util.css">
-	<link rel="stylesheet" type="text/css" href="css/main.css">
+	<link rel="stylesheet" type="text/css" href="../assests/css/util.css">
+	<link rel="stylesheet" type="text/css" href="../assests/css/main.css">
 <!--===============================================================================================-->
 </head>
 <body class="animsition">
@@ -174,18 +172,18 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 			<div class="wrap-menu-desktop how-shadow1">
 				<nav class="limiter-menu-desktop container">
 					<!-- Logo desktop -->		
-					<a href="index.php" class="logo">
-						<img src="images/icons/logo-01.png" alt="IMG-LOGO">
+					<a href="../frontend/php/index.php" class="logo">
+						<img src="../assests/images/icons/logo-01.png" alt="IMG-LOGO">
 					</a>
 
 					<!-- Menu desktop -->
 					<div class="menu-desktop">
 						<ul class="main-menu">
-							<li><a href="index.php">Home</a></li>
-							<li class="active-menu"><a href="product.php">Shop</a></li>
-							<li><a href="blog.php">Blog</a></li>
-							<li><a href="about.php">About</a></li>
-							<li><a href="contact.php">Contact</a></li>
+							<li><a href="../frontend/php/index.php">Home</a></li>
+							<li class="active-menu"><a href="../frontend/php/product.php">Shop</a></li>
+							<li><a href="../frontend/php/blog.php">Blog</a></li>
+							<li><a href="../frontend/php/about.php">About</a></li>
+							<li><a href="../frontend/php/contact.php">Contact</a></li>
 						</ul>
 					</div>	
 
@@ -195,7 +193,7 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 							<i class="zmdi zmdi-shopping-cart"></i>
 						</div>
 
-						<a href="wishlist.php" class="dis-block icon-header-item cl2 hov-cl1 trans-04 p-l-22 p-r-11 icon-header-noti" data-notify="<?php echo $wishlist_count; ?>">
+						<a href="../frontend/php/wishlist.php" class="dis-block icon-header-item cl2 hov-cl1 trans-04 p-l-22 p-r-11 icon-header-noti" data-notify="<?php echo $wishlist_count; ?>">
 							<i class="zmdi zmdi-favorite-outline"></i>
 						</a>
 
@@ -207,8 +205,8 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 									</a>
 									<ul class="sub-menu">
 										<li><a href="profile.php">My Profile</a></li>
-										<li><a href="customer/my-orders.php">Purchase History</a></li>
-										<li><a href="customer/logout.php">Logout</a></li>
+										<li><a href="my-orders.php">Purchase History</a></li>
+										<li><a href="../frontend/php/logout.php">Logout</a></li>
 									</ul>
 								</li>
 							</ul>
@@ -250,10 +248,10 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 					?>
 						<li class="header-cart-item flex-w flex-t m-b-12">
 							<div class="header-cart-item-img">
-								<img src="uploads/products/<?php echo rawurlencode(trim($imgFile)); ?>" alt="Product Image">
+								<img src="../uploads/products/<?php echo rawurlencode(trim($imgFile)); ?>" alt="Product Image">
 							</div>
 							<div class="header-cart-item-txt p-t-8">
-								<a href="customer/product_details.php?id=<?php echo intval($cart_item['product_id']); ?>" class="header-cart-item-name m-b-18 hov-cl1 trans-04">
+								<a href="product_details.php?id=<?php echo intval($cart_item['product_id']); ?>" class="header-cart-item-name m-b-18 hov-cl1 trans-04">
 									<?php echo htmlspecialchars($db_prod['name']); ?>
 								</a>
 								<span class="header-cart-item-info">
@@ -275,10 +273,10 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 						Total: $<?php echo number_format($total_price, 2); ?>
 					</div>
 					<div class="header-cart-buttons flex-w w-full">
-						<a href="shoping-cart.php" class="flex-c-m stext-101 cl0 size-107 bg3 bor2 hov-btn3 p-lr-15 trans-04 m-r-8 m-b-10">
+						<a href="../frontend/php/shoping-cart.php" class="flex-c-m stext-101 cl0 size-107 bg3 bor2 hov-btn3 p-lr-15 trans-04 m-r-8 m-b-10">
 							View Cart
 						</a>
-						<a href="shoping-cart.php" class="flex-c-m stext-101 cl0 size-107 bg3 bor2 hov-btn3 p-lr-15 trans-04 m-b-10">
+						<a href="../frontend/php/shoping-cart.php" class="flex-c-m stext-101 cl0 size-107 bg3 bor2 hov-btn3 p-lr-15 trans-04 m-b-10">
 							Check Out
 						</a>
 					</div>
@@ -290,12 +288,12 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 	<!-- Breadcrumb -->
 	<div class="container">
 		<div class="bread-crumb flex-w p-l-25 p-r-15 p-t-30 p-lr-0-lg">
-			<a href="index.php" class="stext-109 cl8 hov-cl1 trans-04">
+			<a href="../frontend/php/index.php" class="stext-109 cl8 hov-cl1 trans-04">
 				Home
 				<i class="fa fa-angle-right m-l-9 m-r-10" aria-hidden="true"></i>
 			</a>
 
-			<a href="index.php?category=<?php echo urlencode(strtolower($product['category'])); ?>" class="stext-109 cl8 hov-cl1 trans-04">
+			<a href="../frontend/php/index.php?category=<?php echo urlencode(strtolower($product['category'])); ?>" class="stext-109 cl8 hov-cl1 trans-04">
 				<?php echo htmlspecialchars(ucfirst($product['category'])); ?>
 				<i class="fa fa-angle-right m-l-9 m-r-10" aria-hidden="true"></i>
 			</a>
@@ -312,7 +310,7 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 			<?php if (!empty($cart_added_msg)): ?>
 				<div class="alert alert-success alert-dismissible fade show" role="alert">
 					<strong>Success!</strong> <?php echo htmlspecialchars($cart_added_msg); ?>
-					<a href="shoping-cart.php" class="alert-link ml-2">View Cart</a>
+					<a href="../frontend/php/shoping-cart.php" class="alert-link ml-2">View Cart</a>
 				</div>
 			<?php endif; ?>
 
@@ -325,7 +323,7 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 
 							<div class="slick3 gallery-lb">
 								<?php foreach ($product_images as $img): ?>
-									<?php $encoded_img = 'uploads/products/' . rawurlencode($img); ?>
+									<?php $encoded_img = '../uploads/products/' . rawurlencode($img); ?>
 									<div class="item-slick3" data-thumb="<?php echo $encoded_img; ?>">
 										<div class="wrap-pic-w pos-relative">
 											<img src="<?php echo $encoded_img; ?>" alt="<?php echo htmlspecialchars($product['name']); ?>" style="max-height: 550px; object-fit: cover;">
@@ -356,7 +354,7 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 						</p>
 						
 						<!-- Options & Add to Cart Form -->
-						<form method="POST" action="customer/product_details.php?id=<?php echo $product_id; ?>" class="p-t-33">
+						<form method="POST" action="product_details.php?id=<?php echo $product_id; ?>" class="p-t-33">
 							<div class="flex-w flex-r-m p-b-10">
 								<div class="size-203 flex-c-m respon6">
 									Size
@@ -420,7 +418,7 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 						<!-- Wishlist Link -->
 						<div class="flex-w flex-m p-l-100 p-t-40 respon7">
 							<div class="flex-m bor9 p-r-10 m-r-11">
-								<a href="wishlist.php?product_id=<?php echo $product_id; ?>" class="fs-14 cl3 hov-cl1 trans-04 lh-10 p-lr-5 p-tb-2 tooltip100" data-tooltip="Add to Wishlist">
+								<a href="../frontend/php/wishlist.php?product_id=<?php echo $product_id; ?>" class="fs-14 cl3 hov-cl1 trans-04 lh-10 p-lr-5 p-tb-2 tooltip100" data-tooltip="Add to Wishlist">
 									<i class="zmdi zmdi-favorite"></i> Add to Wishlist
 								</a>
 							</div>
@@ -500,16 +498,16 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 					<div class="col-sm-6 col-md-4 col-lg-3 p-b-35">
 						<div class="block2">
 							<div class="block2-pic hov-img0">
-								<img src="uploads/products/<?php echo rawurlencode($rel_img); ?>" alt="<?php echo htmlspecialchars($rel['name']); ?>" style="height: 330px; object-fit: cover;">
+								<img src="../uploads/products/<?php echo rawurlencode($rel_img); ?>" alt="<?php echo htmlspecialchars($rel['name']); ?>" style="height: 330px; object-fit: cover;">
 
-								<a href="customer/product_details.php?id=<?php echo intval($rel['id']); ?>" class="block2-btn flex-c-m stext-103 cl2 size-102 bg0 bor2 hov-btn1 p-lr-15 trans-04">
+								<a href="product_details.php?id=<?php echo intval($rel['id']); ?>" class="block2-btn flex-c-m stext-103 cl2 size-102 bg0 bor2 hov-btn1 p-lr-15 trans-04">
 									Quick View
 								</a>
 							</div>
 
 							<div class="block2-txt flex-w flex-t p-t-14">
 								<div class="block2-txt-child1 flex-col-l">
-									<a href="customer/product_details.php?id=<?php echo intval($rel['id']); ?>" class="stext-104 cl4 hov-cl1 trans-04 js-name-b2 p-b-6">
+									<a href="product_details.php?id=<?php echo intval($rel['id']); ?>" class="stext-104 cl4 hov-cl1 trans-04 js-name-b2 p-b-6">
 										<?php echo htmlspecialchars($rel['name']); ?>
 									</a>
 
@@ -535,14 +533,14 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 	</div>
 
 <!--===============================================================================================-->	
-	<script src="vendor/jquery/jquery-3.2.1.min.js"></script>
+	<script src="../assests/vendor/jquery/jquery-3.2.1.min.js"></script>
 <!--===============================================================================================-->
-	<script src="vendor/animsition/js/animsition.min.js"></script>
+	<script src="../assests/vendor/animsition/js/animsition.min.js"></script>
 <!--===============================================================================================-->
-	<script src="vendor/bootstrap/js/popper.js"></script>
-	<script src="vendor/bootstrap/js/bootstrap.min.js"></script>
+	<script src="../assests/vendor/bootstrap/js/popper.js"></script>
+	<script src="../assests/vendor/bootstrap/js/bootstrap.min.js"></script>
 <!--===============================================================================================-->
-	<script src="vendor/select2/select2.min.js"></script>
+	<script src="../assests/vendor/select2/select2.min.js"></script>
 	<script>
 		$(".js-select2").each(function(){
 			$(this).select2({
@@ -552,18 +550,18 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 		});
 	</script>
 <!--===============================================================================================-->
-	<script src="vendor/daterangepicker/moment.min.js"></script>
-	<script src="vendor/daterangepicker/daterangepicker.js"></script>
+	<script src="../assests/vendor/daterangepicker/moment.min.js"></script>
+	<script src="../assests/vendor/daterangepicker/daterangepicker.js"></script>
 <!--===============================================================================================-->
-	<script src="vendor/slick/slick.min.js"></script>
-	<script src="js/slick-custom.js"></script>
+	<script src="../assests/vendor/slick/slick.min.js"></script>
+	<script src="../assests/js/slick-custom.js"></script>
 <!--===============================================================================================-->
-	<script src="vendor/parallax100/parallax100.js"></script>
+	<script src="../assests/vendor/parallax100/parallax100.js"></script>
 	<script>
 		$('.parallax100').parallax100();
 	</script>
 <!--===============================================================================================-->
-	<script src="vendor/MagnificPopup/jquery.magnific-popup.min.js"></script>
+	<script src="../assests/vendor/MagnificPopup/jquery.magnific-popup.min.js"></script>
 	<script>
 		$('.gallery-lb').each(function() {
 			$(this).magnificPopup({
@@ -575,11 +573,11 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 		});
 	</script>
 <!--===============================================================================================-->
-	<script src="vendor/isotope/isotope.pkgd.min.js"></script>
+	<script src="../assests/vendor/isotope/isotope.pkgd.min.js"></script>
 <!--===============================================================================================-->
-	<script src="vendor/sweetalert/sweetalert.min.js"></script>
+	<script src="../assests/vendor/sweetalert/sweetalert.min.js"></script>
 <!--===============================================================================================-->
-	<script src="vendor/perfect-scrollbar/perfect-scrollbar.min.js"></script>
+	<script src="../assests/vendor/perfect-scrollbar/perfect-scrollbar.min.js"></script>
 	<script>
 		$('.js-pscroll').each(function(){
 			$(this).css('position','relative');
@@ -593,7 +591,7 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 		});
 	</script>
 <!--===============================================================================================-->
-	<script src="js/main.js"></script>
+	<script src="../assests/js/main.js"></script>
 
 </body>
 </html>

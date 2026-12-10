@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once 'config/db.php';
+require_once '../config/db.php';
 
 // Enforce authentication: if not logged in, redirect to login page
 if (!isset($_SESSION['user_id'])) {
@@ -48,7 +48,7 @@ try {
 <div class="container">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h3 class="fw-bold">My Account Profile</h3>
-        <a href="index.php" class="btn btn-outline-dark"><i class="fa-solid fa-home me-2"></i>Back to Store</a>
+        <a href="../frontend/php/index.php" class="btn btn-outline-dark"><i class="fa-solid fa-home me-2"></i>Back to Store</a>
     </div>
 
     <div class="row g-4">
@@ -64,7 +64,7 @@ try {
                     <p class="mb-0"><i class="fa-solid fa-calendar me-2 text-muted"></i> <strong>Joined:</strong> <?php echo date('d M Y', strtotime($user['created_at'])); ?></p>
                 </div>
                 <div class="mt-4">
-                    <a href="../logout.php" class="btn btn-danger btn-sm w-100"><i class="fa-solid fa-right-from-bracket me-2"></i>Sign Out</a>
+                    <a href="../frontend/php/logout.php" class="btn btn-danger btn-sm w-100"><i class="fa-solid fa-right-from-bracket me-2"></i>Sign Out</a>
                 </div>
             </div>
 

@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once 'config/db.php';
+require_once '../../config/db.php';
 
 // Check or mimic active user session status
 if (!isset($_SESSION['user_id'])){
@@ -9,11 +9,10 @@ if (!isset($_SESSION['user_id'])){
 $user_id = $_SESSION['user_id'];
 
 // ===================================================
-// DYNAMIC FEATURE: CALCULATE LIVE WISHLIST COUNTER (UPDATED)
+// DYNAMIC FEATURE: CALCULATE LIVE WISHLIST COUNTER
 // ===================================================
 $wishlist_count = 0;
 try {
-    // JOIN products to only count wishlist items where the product status is active (status = 1)
     $count_stmt = $pdo->prepare("
         SELECT COUNT(*) 
         FROM wishlist w
@@ -23,18 +22,18 @@ try {
     $count_stmt->execute([':user_id' => $user_id]);
     $wishlist_count = (int)$count_stmt->fetchColumn();
 } catch (PDOException $e) {
-    $wishlist_count = 0; // Fallback on error
+    $wishlist_count = 0;
 }
 
 // === CART COUNTER ===
 $cart_count = 0;
 if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
-    $cart_count = count($_SESSION['cart'] );
-    
-    
+    foreach ($_SESSION['cart'] as $item) {
+        $cart_count += isset($item['quantity']) ? (int)$item['quantity'] : 1;
+    }
 }
+
 try {
-    // This fetches products and bundles their separate gallery images together
     $stmt = $pdo->prepare("
         SELECT p.*, GROUP_CONCAT(pi.image_path ORDER BY pi.id ASC) as all_images 
         FROM products p 
@@ -56,28 +55,28 @@ try {
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 <!--===============================================================================================-->	
-	<link rel="icon" type="image/png" href="images/icons/favicon.png"/>
+	<link rel="icon" type="image/png" href="../../assests/images/icons/favicon.png"/>
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="vendor/bootstrap/css/bootstrap.min.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/vendor/bootstrap/css/bootstrap.min.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="fonts/font-awesome-4.7.0/css/font-awesome.min.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/fonts/font-awesome-4.7.0/css/font-awesome.min.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="fonts/iconic/css/material-design-iconic-font.min.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/fonts/iconic/css/material-design-iconic-font.min.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="fonts/linearicons-v1.0.0/icon-font.min.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/fonts/linearicons-v1.0.0/icon-font.min.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="vendor/animate/animate.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/vendor/animate/animate.css">
 <!--===============================================================================================-->	
-	<link rel="stylesheet" type="text/css" href="vendor/css-hamburgers/hamburgers.min.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/vendor/css-hamburgers/hamburgers.min.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="vendor/animsition/css/animsition.min.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/vendor/animsition/css/animsition.min.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="vendor/select2/select2.min.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/vendor/select2/select2.min.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="vendor/perfect-scrollbar/perfect-scrollbar.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/vendor/perfect-scrollbar/perfect-scrollbar.css">
 <!--===============================================================================================-->
-	<link rel="stylesheet" type="text/css" href="css/util.css">
-	<link rel="stylesheet" type="text/css" href="css/main.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/css/util.css">
+	<link rel="stylesheet" type="text/css" href="../../assests/css/main.css">
 <!--===============================================================================================-->
 </head>
 <body class="animsition">
@@ -98,7 +97,7 @@ try {
 							Help & FAQs
 						</a>
 
-						<a href="#" class="flex-c-m trans-04 p-lr-25">
+						<a href="../../customer/profile.php" class="flex-c-m trans-04 p-lr-25">
 							My Account
 						</a>
 
@@ -117,8 +116,8 @@ try {
 				<nav class="limiter-menu-desktop container">
 					
 					<!-- Logo desktop -->		
-					<a href="#" class="logo">
-						<img src="images/icons/logo-01.png" alt="IMG-LOGO">
+					<a href="index.php" class="logo">
+						<img src="../../assests/images/icons/logo-01.png" alt="IMG-LOGO">
 					</a>
 
 					<!-- Menu desktop -->
@@ -150,57 +149,29 @@ try {
 					</div>	
 
 					<!-- Icon header -->
-					
-						<?php
-                            // Make sure session tracking is active to read session variables
-                            if (session_status() === PHP_SESSION_NONE) {
-                               session_start();
-                            }
+					<div class="wrap-icon-header flex-w flex-r-m">
+						<div class="icon-header-item cl2 hov-cl1 trans-04 p-l-22 p-r-11 icon-header-noti js-show-cart" data-notify="<?php echo $cart_count; ?>">
+							<i class="zmdi zmdi-shopping-cart"></i>
+						</div>
 
-                            // 1. Calculate live cart item count from session array
-                            $cart_count = 0;
-                            if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
-                               foreach ($_SESSION['cart'] as $item) {
-                                    $cart_count += isset($item['quantity']) ? (int)$item['quantity'] : 1;
-                                }
-                            }
+						<a href="wishlist.php" class="dis-block icon-header-item cl2 hov-cl1 trans-04 p-l-22 p-r-11 icon-header-noti" data-notify="<?php echo $wishlist_count; ?>">
+							<i class="zmdi zmdi-favorite-outline"></i>
+						</a>
 
-                            // 2. FIXED: Fetch dynamic live wishlist count directly from Database table 
-                            $wishlist_count = 0;
-                            if (isset($_SESSION['user_id'])) {
-                               $user_id = $_SESSION['user_id'];
-                               try {
-                                   $count_stmt = $pdo->prepare("SELECT COUNT(*) FROM wishlist WHERE user_id = :user_id");
-                                   $count_stmt->execute([':user_id' => $user_id]); // Added colon ':' to match parameter
-                                   $wishlist_count = (int)$count_stmt->fetchColumn();
-                                } catch (PDOException $e) {
-                                   $wishlist_count = 0;
-                                }
-                            }
-                        ?>
-
-                         <div class="wrap-icon-header flex-w flex-r-m">
-                            <div class="icon-header-item cl2 hov-cl1 trans-04 p-l-22 p-r-11 icon-header-noti js-show-cart" data-notify="<?php echo $cart_count; ?>">
-                               <i class="zmdi zmdi-shopping-cart"></i>
-                            </div>
-
-                            <a href="wishlist.php" class="dis-block icon-header-item cl2 hov-cl1 trans-04 p-l-22 p-r-11 icon-header-noti" data-notify="<?php echo $wishlist_count; ?>">
-                               <i class="zmdi zmdi-favorite-outline"></i>
-                            </a>
-							<div>
-                        <ul class="main-menu menu-session">
-                            <li>
-                                <a href="profile.php" class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11" style="font-size: 24px;">
-                                   <i class="zmdi zmdi-account"></i>
-                                </a>
-                                <ul class="sub-menu">
-                                    <li><a href="profile.php">My Profile</a></li>
-                                    <li><a href="customer/my-orders.php">Purchase History</a></li>
-                                    <li><a href="customer/logout.php">Logout</a></li>
-                                </ul>
-                            </li>
-                        </ul>
-                    </div>
+						<div>
+							<ul class="main-menu menu-session">
+								<li>
+									<a href="../../customer/profile.php" class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11" style="font-size: 24px;">
+										<i class="zmdi zmdi-account"></i>
+									</a>
+									<ul class="sub-menu">
+										<li><a href="../../customer/profile.php">My Profile</a></li>
+										<li><a href="../../customer/my-orders.php">Purchase History</a></li>
+										<li><a href="logout.php">Logout</a></li>
+									</ul>
+								</li>
+							</ul>
+						</div>
 					</div>
 				</nav>
 			</div>	
@@ -210,19 +181,18 @@ try {
 		<div class="wrap-header-mobile">
 			<!-- Logo moblie -->		
 			<div class="logo-mobile">
-				<a href="index.php"><img src="images/icons/logo-01.png" alt="IMG-LOGO"></a>
+				<a href="index.php"><img src="../../assests/images/icons/logo-01.png" alt="IMG-LOGO"></a>
 			</div>
 
 			<!-- Icon header -->
 			<div class="wrap-icon-header flex-w flex-r-m m-r-15">
-
 				<div class="icon-header-item cl2 hov-cl1 trans-04 p-r-11 p-l-10 icon-header-noti js-show-cart" data-notify="<?php echo $cart_count; ?>">
 					<i class="zmdi zmdi-shopping-cart"></i>
 				</div>
 
 				<a href="wishlist.php" class="dis-block icon-header-item cl2 hov-cl1 trans-04 p-r-11 p-l-10 icon-header-noti" data-notify="<?php echo $wishlist_count; ?>">
-                  <i class="zmdi zmdi-favorite-outline"></i>
-                </a>
+					<i class="zmdi zmdi-favorite-outline"></i>
+				</a>
 			</div>
 
 			<!-- Button show menu -->
@@ -232,7 +202,6 @@ try {
 				</span>
 			</div>
 		</div>
-
 
 		<!-- Menu Mobile -->
 		<div class="menu-mobile">
@@ -249,7 +218,7 @@ try {
 							Help & FAQs
 						</a>
 
-						<a href="#" class="flex-c-m p-lr-10 trans-04">
+						<a href="../../customer/profile.php" class="flex-c-m p-lr-10 trans-04">
 							My Account
 						</a>
 
@@ -297,7 +266,7 @@ try {
 		<div class="modal-search-header flex-c-m trans-04 js-hide-modal-search">
 			<div class="container-search-header">
 				<button class="flex-c-m btn-hide-modal-search trans-04 js-hide-modal-search">
-					<img src="images/icons/icon-close2.png" alt="CLOSE">
+					<img src="../../assests/images/icons/icon-close2.png" alt="CLOSE">
 				</button>
 
 				<form class="wrap-search-header flex-w p-l-15">
@@ -313,82 +282,74 @@ try {
 	<!-- Cart -->
 	<div class="wrap-header-cart js-panel-cart">
 		<div class="s-full js-hide-cart"></div>
-        <div class="header-cart flex-col-l p-l-65 p-r-25">
-            <div class="header-cart-title flex-w flex-sb-m p-b-8">
-              <span class="mtext-103 cl2">
-				Your Cart
-			  </span>
-            <div class="fs-35 lh-10 cl2 p-lr-5 pointer hov-cl1 trans-04 js-hide-cart">
-               <i class="zmdi zmdi-close"></i>
-            </div>
-           </div>
-        <div class="header-cart-content flex-w js-pscroll">
-        <ul class="header-cart-wrapitem w-full">
-           <?php 
-           $total_price = 0;
+		<div class="header-cart flex-col-l p-l-65 p-r-25">
+			<div class="header-cart-title flex-w flex-sb-m p-b-8">
+				<span class="mtext-103 cl2">
+					Your Cart
+				</span>
+				<div class="fs-35 lh-10 cl2 p-lr-5 pointer hov-cl1 trans-04 js-hide-cart">
+					<i class="zmdi zmdi-close"></i>
+				</div>
+			</div>
 
-          // Make sure session tracking is active on this line 
-          if (session_status() === PHP_SESSION_NONE) {
-              session_start();
-           }
+			<div class="header-cart-content flex-w js-pscroll">
+				<ul class="header-cart-wrapitem w-full">
+					<?php 
+					$total_price = 0;
 
-          // Check if any items are stored inside your Phase 4 session array
-          if (isset($_SESSION['cart']) && !empty($_SESSION['cart'])): 
-             foreach ($_SESSION['cart'] as $cart_item):
-            
-            // Query database dynamically using your PDO connection ($pdo)
-            try {
-                $stmt = $pdo->prepare("SELECT name, price, image FROM products WHERE id = :id");
-                $stmt->execute(['id' => $cart_item['product_id']]);
-                $db_prod = $stmt->fetch(PDO::FETCH_ASSOC);
-            } catch (Exception $e) {
-                $db_prod = false;
-            }
+					if (isset($_SESSION['cart']) && !empty($_SESSION['cart'])): 
+						foreach ($_SESSION['cart'] as $cart_item):
+							try {
+								$stmt = $pdo->prepare("SELECT name, price, image FROM products WHERE id = :id");
+								$stmt->execute(['id' => $cart_item['product_id']]);
+								$db_prod = $stmt->fetch(PDO::FETCH_ASSOC);
+							} catch (Exception $e) {
+								$db_prod = false;
+							}
 
-            if ($db_prod):
-                $subtotal = $db_prod['price'] * $cart_item['quantity'];
-                $total_price += $subtotal;
-                $imgFile = !empty($db_prod['image']) ? $db_prod['image'] : 'placeholder.jpg';
-           ?>
-                <li class="header-cart-item flex-w flex-t m-b-12">
-                    <div class="header-cart-item-img">
-                       <img src="uploads/products/<?php echo htmlspecialchars($db_prod['image']); ?>" alt="Product Image">
-                    </div>
+							if ($db_prod):
+								$subtotal = $db_prod['price'] * $cart_item['quantity'];
+								$total_price += $subtotal;
+								$imgFile = !empty($db_prod['image']) ? $db_prod['image'] : 'placeholder.jpg';
+					?>
+						<li class="header-cart-item flex-w flex-t m-b-12">
+							<div class="header-cart-item-img">
+								<img src="../../uploads/products/<?php echo htmlspecialchars($imgFile); ?>" alt="Product Image">
+							</div>
 
-                    <div class="header-cart-item-txt p-t-8">
-                        <a href="product-details.php?id=<?php echo $cart_item['product_id']; ?>" class="header-cart-item-name m-b-18 hov-cl1 trans-04">
-                            <?php echo htmlspecialchars($db_prod['name']); ?>
-                        </a>
+							<div class="header-cart-item-txt p-t-8">
+								<a href="../../customer/product_details.php?id=<?php echo (int)$cart_item['product_id']; ?>" class="header-cart-item-name m-b-18 hov-cl1 trans-04">
+									<?php echo htmlspecialchars($db_prod['name']); ?>
+								</a>
 
-                        <span class="header-cart-item-info">
-                            <?php echo $cart_item['quantity']; ?> x $<?php echo number_format($db_prod['price'], 2); ?>
-                        </span>
-                        <small class="text-muted d-block text-uppercase" style="font-size: 10px; font-family: monospace;">
-                            Size: <?php echo htmlspecialchars($cart_item['size']); ?> | Color: <?php echo htmlspecialchars($cart_item['color']); ?>
-                        </small>
-                    </div>
-                </li>
-                <?php 
-                   endif;
-                   endforeach; 
-                   else: 
-                ?>
-                <li class="text-center p-t-20 p-b-20 text-muted">Your cart is currently empty.</li>
-                <?php endif; ?>
-                </ul>
+								<span class="header-cart-item-info">
+									<?php echo $cart_item['quantity']; ?> x $<?php echo number_format($db_prod['price'], 2); ?>
+								</span>
+								<small class="text-muted d-block text-uppercase" style="font-size: 10px; font-family: monospace;">
+									Size: <?php echo htmlspecialchars($cart_item['size'] ?? ''); ?> | Color: <?php echo htmlspecialchars($cart_item['color'] ?? ''); ?>
+								</small>
+							</div>
+						</li>
+					<?php 
+							endif;
+						endforeach; 
+					else: 
+					?>
+						<li class="text-center p-t-20 p-b-20 text-muted">Your cart is currently empty.</li>
+					<?php endif; ?>
+				</ul>
 
-                <div class="w-full">
-                    <div class="header-cart-total w-full p-tb-40">
-                       Total: $<?php echo number_format($total_price, 2); ?>
-                    </div>
-                </div>
+				<div class="w-full">
+					<div class="header-cart-total w-full p-tb-40">
+						Total: $<?php echo number_format($total_price, 2); ?>
+					</div>
 
 					<div class="header-cart-buttons flex-w w-full">
 						<a href="shoping-cart.php" class="flex-c-m stext-101 cl0 size-107 bg3 bor2 hov-btn3 p-lr-15 trans-04 m-r-8 m-b-10">
 							View Cart
 						</a>
 
-						<a href="shoping-cart.php" class="flex-c-m stext-101 cl0 size-107 bg3 bor2 hov-btn3 p-lr-15 trans-04 m-b-10">
+						<a href="../../customer/checkout.php" class="flex-c-m stext-101 cl0 size-107 bg3 bor2 hov-btn3 p-lr-15 trans-04 m-b-10">
 							Check Out
 						</a>
 					</div>
@@ -397,15 +358,12 @@ try {
 		</div>
 	</div>
 
-
-
 	<!-- Title page -->
-	<section class="bg-img1 txt-center p-lr-15 p-tb-92" style="background-image: url('images/bg-01.jpg');">
+	<section class="bg-img1 txt-center p-lr-15 p-tb-92" style="background-image: url('../../assests/images/bg-01.jpg');">
 		<h2 class="ltext-105 cl0 txt-center">
 			About
 		</h2>
 	</section>	
-
 
 	<!-- Content page -->
 	<section class="bg0 p-t-75 p-b-120">
@@ -434,7 +392,7 @@ try {
 				<div class="col-11 col-md-5 col-lg-4 m-lr-auto">
 					<div class="how-bor1 ">
 						<div class="hov-img0">
-							<img src="images/about-01.jpg" alt="IMG">
+							<img src="../../assests/images/about-01.jpg" alt="IMG">
 						</div>
 					</div>
 				</div>
@@ -466,17 +424,15 @@ try {
 				<div class="order-md-1 col-11 col-md-5 col-lg-4 m-lr-auto p-b-30">
 					<div class="how-bor2">
 						<div class="hov-img0">
-							<img src="images/about-02.jpg" alt="IMG">
+							<img src="../../assests/images/about-02.jpg" alt="IMG">
 						</div>
 					</div>
 				</div>
 			</div>
 		</div>
 	</section>	
-	
-		
 
-	<?php include 'includes/footer.php'; ?>
+	<?php include '../../includes/footer.php'; ?>
 
 	<!-- Back to top -->
 	<div class="btn-back-to-top" id="myBtn">
@@ -486,14 +442,14 @@ try {
 	</div>
 
 <!--===============================================================================================-->	
-	<script src="vendor/jquery/jquery-3.2.1.min.js"></script>
+	<script src="../../assests/vendor/jquery/jquery-3.2.1.min.js"></script>
 <!--===============================================================================================-->
-	<script src="vendor/animsition/js/animsition.min.js"></script>
+	<script src="../../assests/vendor/animsition/js/animsition.min.js"></script>
 <!--===============================================================================================-->
-	<script src="vendor/bootstrap/js/popper.js"></script>
-	<script src="vendor/bootstrap/js/bootstrap.min.js"></script>
+	<script src="../../assests/vendor/bootstrap/js/popper.js"></script>
+	<script src="../../assests/vendor/bootstrap/js/bootstrap.min.js"></script>
 <!--===============================================================================================-->
-	<script src="vendor/select2/select2.min.js"></script>
+	<script src="../../assests/vendor/select2/select2.min.js"></script>
 	<script>
 		$(".js-select2").each(function(){
 			$(this).select2({
@@ -503,9 +459,9 @@ try {
 		})
 	</script>
 <!--===============================================================================================-->
-	<script src="vendor/MagnificPopup/jquery.magnific-popup.min.js"></script>
+	<script src="../../assests/vendor/MagnificPopup/jquery.magnific-popup.min.js"></script>
 <!--===============================================================================================-->
-	<script src="vendor/perfect-scrollbar/perfect-scrollbar.min.js"></script>
+	<script src="../../assests/vendor/perfect-scrollbar/perfect-scrollbar.min.js"></script>
 	<script>
 		$('.js-pscroll').each(function(){
 			$(this).css('position','relative');
@@ -522,7 +478,7 @@ try {
 		});
 	</script>
 <!--===============================================================================================-->
-	<script src="js/main.js"></script>
+	<script src="../../assests/js/main.js"></script>
 	
 </body>
 </html>

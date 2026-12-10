@@ -23,3 +23,6 @@ vendor.zip
 # Database credentials
 config/db.php
 hash.php
+
+# Project backup
+cozastore-project-master/

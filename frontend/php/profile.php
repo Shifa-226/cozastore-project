@@ -1,10 +1,10 @@
 <?php
 session_start();
-require_once 'config/db.php';
+require_once '../../config/db.php';
 
 // Enforce authentication: if not logged in, redirect to login page
 if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
+    header("Location: ../../customer/login.php");
     exit();
 }
 
@@ -12,7 +12,6 @@ $user_id = $_SESSION['user_id'];
 $wishlist_count = 0;
 
 try {
-    // JOIN products to only count wishlist items where the product status is active (status = 1)
     $count_stmt = $pdo->prepare("
         SELECT COUNT(*) 
         FROM wishlist w 
@@ -22,12 +21,14 @@ try {
     $count_stmt->execute(['user_id' => $user_id]);
     $wishlist_count = (int)$count_stmt->fetchColumn();
 } catch (PDOException $e) {
-    $wishlist_count = 0; // Fallback on error
+    $wishlist_count = 0;
 }
 
 $cart_count = 0;
 if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
-    $cart_count = count($_SESSION['cart']);
+    foreach ($_SESSION['cart'] as $item) {
+        $cart_count += isset($item['quantity']) ? (int)$item['quantity'] : 1;
+    }
 }
 
 try {
@@ -47,7 +48,7 @@ try {
     $orders = $order_stmt->fetchAll(PDO::FETCH_ASSOC);
 
 } catch (PDOException $e) {
-    die("Database error: ". $e->getMessage()); //
+    die("Database error: " . $e->getMessage());
 }
 ?>
 <!DOCTYPE html>
@@ -58,18 +59,18 @@ try {
     <title>My Profile - CozaStore</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="icon" type="image/png" href="images/icons/favicon.png"/>
-    <link rel="stylesheet" type="text/css" href="vendor/bootstrap/css/bootstrap.min.css">
-    <link rel="stylesheet" type="text/css" href="fonts/font-awesome-4.7.0/css/font-awesome.min.css">
-    <link rel="stylesheet" type="text/css" href="fonts/iconic/css/material-design-iconic-font.min.css">
-    <link rel="stylesheet" type="text/css" href="fonts/linearicons-v1.0.0/icon-font.min.css">
-    <link rel="stylesheet" type="text/css" href="vendor/animate/animate.css">
-    <link rel="stylesheet" type="text/css" href="vendor/css-hamburgers/hamburgers.min.css">
-    <link rel="stylesheet" type="text/css" href="vendor/animsition/css/animsition.min.css">
-    <link rel="stylesheet" type="text/css" href="vendor/select2/select2.min.css">
-    <link rel="stylesheet" type="text/css" href="vendor/perfect-scrollbar/perfect-scrollbar.css">
-    <link rel="stylesheet" type="text/css" href="css/util.css">
-    <link rel="stylesheet" type="text/css" href="css/main.css">
+    <link rel="icon" type="image/png" href="../../assests/images/icons/favicon.png"/>
+    <link rel="stylesheet" type="text/css" href="../../assests/vendor/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="../../assests/fonts/font-awesome-4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" type="text/css" href="../../assests/fonts/iconic/css/material-design-iconic-font.min.css">
+    <link rel="stylesheet" type="text/css" href="../../assests/fonts/linearicons-v1.0.0/icon-font.min.css">
+    <link rel="stylesheet" type="text/css" href="../../assests/vendor/animate/animate.css">
+    <link rel="stylesheet" type="text/css" href="../../assests/vendor/css-hamburgers/hamburgers.min.css">
+    <link rel="stylesheet" type="text/css" href="../../assests/vendor/animsition/css/animsition.min.css">
+    <link rel="stylesheet" type="text/css" href="../../assests/vendor/select2/select2.min.css">
+    <link rel="stylesheet" type="text/css" href="../../assests/vendor/perfect-scrollbar/perfect-scrollbar.css">
+    <link rel="stylesheet" type="text/css" href="../../assests/css/util.css">
+    <link rel="stylesheet" type="text/css" href="../../assests/css/main.css">
     <link href="https://fonts.googleapis.com/css?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         .profile-card {
@@ -105,7 +106,7 @@ try {
                 </div>
                 <div class="right-top-bar flex-w h-full">
                     <a href="#" class="flex-c-m trans-04 p-lr-25">Help & FAQs</a>
-                    <a href="#" class="flex-c-m trans-04 p-lr-25">My Account</a>
+                    <a href="../../customer/profile.php" class="flex-c-m trans-04 p-lr-25">My Account</a>
                     <a href="#" class="flex-c-m trans-04 p-lr-25">EN</a>
                     <a href="#" class="flex-c-m trans-04 p-lr-25">USD</a>
                 </div>
@@ -114,7 +115,7 @@ try {
         <div class="wrap-menu-desktop how-shadow1">
             <nav class="limiter-menu-desktop container">
                 <a href="index.php" class="logo">
-                    <img src="images/icons/logo-01.png" alt="IMG-LOGO">
+                    <img src="../../assests/images/icons/logo-01.png" alt="IMG-LOGO">
                 </a>
                 <div class="menu-desktop">
                     <ul class="main-menu">
@@ -125,57 +126,35 @@ try {
                         <li><a href="contact.php">Contact</a></li>
                     </ul>
                 </div>
-                <?php
-                if (session_status() === PHP_SESSION_NONE) {
-                    session_start();
-                }
-                $cart_count_nav = 0;
-                if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
-                    foreach ($_SESSION['cart'] as $item) {
-                        $cart_count_nav += isset($item['quantity']) ? (int)$item['quantity']: 1;
-                    }
-                }
-                $wishlist_count_nav = 0;
-                if (isset($_SESSION['user_id'])) {
-                    $user_id_nav = $_SESSION['user_id'];
-                    try {
-                        $count_stmt_nav = $pdo->prepare("SELECT COUNT(*) FROM wishlist WHERE user_id = :user_id");
-                        $count_stmt_nav->execute(['user_id' => $user_id_nav]); 
-                        $wishlist_count_nav = (int)$count_stmt_nav->fetchColumn();
-                    } catch (PDOException $e) {
-                        $wishlist_count_nav = 0;
-                    }
-                }
-                ?>
+
                 <div class="wrap-icon-header flex-w flex-r-m">
-                    <a href="shoping-cart.php" class="icon-header-item cl2 hov-cl1 trans-04 p-l-22 p-r-11 icon-header-noti js-show-cart" data-notify="<?php echo $cart_count_nav; ?>">
+                    <a href="shoping-cart.php" class="icon-header-item cl2 hov-cl1 trans-04 p-l-22 p-r-11 icon-header-noti js-show-cart" data-notify="<?php echo $cart_count; ?>">
                         <i class="zmdi zmdi-shopping-cart"></i>
                     </a>
-                    <a href="wishlist.php" class="dis-block icon-header-item cl2 hov-cl1 trans-04 p-l-22 p-r-11 icon-header-noti" data-notify="<?php echo $wishlist_count_nav; ?>">
+                    <a href="wishlist.php" class="dis-block icon-header-item cl2 hov-cl1 trans-04 p-l-22 p-r-11 icon-header-noti" data-notify="<?php echo $wishlist_count; ?>">
                         <i class="zmdi zmdi-favorite-outline"></i>
                     </a>
                     <div>
                         <ul class="main-menu menu-session">
                             <li>
-                                <a href="profile.php" class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11" style="font-size: 24px;">
+                                <a href="../../customer/profile.php" class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11" style="font-size: 24px;">
                                    <i class="zmdi zmdi-account"></i>
                                 </a>
                                 <ul class="sub-menu">
-                                    <li><a href="profile.php">My Profile</a></li>
-                                    <li><a href="order-history.php">Purchase History</a></li>
+                                    <li><a href="../../customer/profile.php">My Profile</a></li>
+                                    <li><a href="../../customer/my-orders.php">Purchase History</a></li>
                                     <li><a href="logout.php">Logout</a></li>
                                 </ul>
                             </li>
                         </ul>
                     </div>
-                    
                 </div>
             </nav>
         </div>
     </div>
     <div class="wrap-header-mobile">
         <div class="logo-mobile">
-            <a href="index.php"><img src="images/icons/logo-01.png" alt="IMG-LOGO"></a>
+            <a href="index.php"><img src="../../assests/images/icons/logo-01.png" alt="IMG-LOGO"></a>
         </div>
         <div class="btn-show-menu-mobile hamburger hamburger--squeeze">
             <span class="hamburger-box"><span class="hamburger-inner"></span></span>
@@ -278,7 +257,7 @@ try {
                         <h5 class="fw-bold text-dark m-0">
                             <i class="fa-solid fa-receipt me-2 text-primary"></i>Recent Order Purchases
                         </h5>
-                        <a href="customer/my-orders.php" class="btn btn-sm btn-dark rounded-pill px-3">View Full History</a>
+                        <a href="../../customer/my-orders.php" class="btn btn-sm btn-dark rounded-pill px-3">View Full History</a>
                     </div>
                     
                     <?php if (!empty($orders)): ?>
@@ -294,7 +273,7 @@ try {
                                     </tr>
                                 </thead>
                                 <tbody class="small">
-                                    <?php foreach (array_slice($orders, 0, 6) as $ord): // Limit list for clean fit ?>
+                                    <?php foreach (array_slice($orders, 0, 6) as $ord): ?>
                                         <tr>
                                             <td class="fw-bold text-dark">#<?php echo htmlspecialchars($ord['order_number']); ?></td>
                                             <td class="text-muted"><?php echo date('d M Y, h:i A', strtotime($ord['created_at'])); ?></td>
@@ -339,105 +318,33 @@ try {
     </div>
 </div>
 
-<footer class="bg3 p-t-75 p-b-32">
-    <div class="container">
-        <div class="row">
-            <div class="col-sm-6 col-lg-3 p-b-50">
-                <h4 class="stext-301 cl0 p-b-30">Categories</h4>
-                <ul>
-                    <li class="p-b-10"><a href="#" class="stext-107 cl7 hov-cl1 trans-04">Women</a></li>
-                    <li class="p-b-10"><a href="#" class="stext-107 cl7 hov-cl1 trans-04">Men</a></li>
-                    <li class="p-b-10"><a href="#" class="stext-107 cl7 hov-cl1 trans-04">Shoes</a></li>
-                    <li class="p-b-10"><a href="#" class="stext-107 cl7 hov-cl1 trans-04">Watches</a></li>
-                </ul>
-            </div>
-            <div class="col-sm-6 col-lg-3 p-b-50">
-                <h4 class="stext-301 cl0 p-b-30">Help</h4>
-                <ul>
-                    <li class="p-b-10"><a href="#" class="stext-107 cl7 hov-cl1 trans-04">Track Order</a></li>
-                    <li class="p-b-10"><a href="#" class="stext-107 cl7 hov-cl1 trans-04">Returns</a></li>
-                    <li class="p-b-10"><a href="#" class="stext-107 cl7 hov-cl1 trans-04">Shipping</a></li>
-                    <li class="p-b-10"><a href="#" class="stext-107 cl7 hov-cl1 trans-04">FAQs</a></li>
-                </ul>
-            </div>
-            <div class="col-sm-6 col-lg-3 p-b-50">
-                <h4 class="stext-301 cl0 p-b-30">GET IN TOUCH</h4>
-                <p class="stext-107 cl7 size-201">
-                    Any questions? Let us know in store at 8th floor, 379 Hudson St, New York, NY 10018 or call us on (+1) 96 716 6879
-                </p>
-                <div class="p-t-27">
-                    <a href="#" class="fs-18 cl7 hov-cl1 trans-04 m-r-16"><i class="fa fa-facebook"></i></a>
-                    <a href="#" class="fs-18 cl7 hov-cl1 trans-04 m-r-16"><i class="fa fa-instagram"></i></a>
-                    <a href="#" class="fs-18 cl7 hov-cl1 trans-04 m-r-16"><i class="fa fa-pinterest-p"></i></a>
-                </div>
-            </div>
-            <div class="col-sm-6 col-lg-3 p-b-50">
-                <h4 class="stext-301 cl0 p-b-30">Newsletter</h4>
-                <form>
-                    <div class="wrap-input1 w-full p-b-4">
-                        <input class="input1 bg-none plh1 stext-107 cl7" type="text" name="email" placeholder="email@example.com">
-                        <div class="focus-input1 trans-04"></div>
-                    </div>
-                    <div class="p-t-18">
-                        <button class="flex-c-m stext-101 cl0 size-103 bg1 bor1 hov-btn2 p-lr-15 trans-04">Subscribe</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-        <div class="p-t-40">
-            <div class="flex-c-m flex-w p-b-18">
-                <a href="#" class="m-all-1"><img src="images/icons/icon-pay-01.png" alt="ICON-PAY"></a>
-                <a href="#" class="m-all-1"><img src="images/icons/icon-pay-02.png" alt="ICON-PAY"></a>
-                <a href="#" class="m-all-1"><img src="images/icons/icon-pay-03.png" alt="ICON-PAY"></a>
-                <a href="#" class="m-all-1"><img src="images/icons/icon-pay-04.png" alt="ICON-PAY"></a>
-                <a href="#" class="m-all-1"><img src="images/icons/icon-pay-05.png" alt="ICON-PAY"></a>
-            </div>
-            <p class="stext-107 cl6 txt-center">
-                Copyright &copy;<script>document.write(new Date().getFullYear());</script> All rights reserved.
-            </p>
-        </div>
-    </div>
-</footer>
+<?php include '../../includes/footer.php'; ?>
+
 <div class="btn-back-to-top" id="myBtn">
     <span class="symbol-btn-back-to-top"><i class="zmdi zmdi-chevron-up"></i></span>
 </div>
-<script src="vendor/jquery/jquery-3.2.1.min.js"></script>
-<script src="vendor/animsition/js/animsition.min.js"></script>
-<script src="vendor/bootstrap/js/popper.js"></script>
-<script src="vendor/bootstrap/js/bootstrap.min.js"></script>
-<script src="vendor/select2/select2.min.js"></script>
-<script src="vendor/perfect-scrollbar/perfect-scrollbar.min.js"></script>
+
+<script src="../../assests/vendor/jquery/jquery-3.2.1.min.js"></script>
+<script src="../../assests/vendor/animsition/js/animsition.min.js"></script>
+<script src="../../assests/vendor/bootstrap/js/popper.js"></script>
+<script src="../../assests/vendor/bootstrap/js/bootstrap.min.js"></script>
+<script src="../../assests/vendor/select2/select2.min.js"></script>
+<script src="../../assests/vendor/perfect-scrollbar/perfect-scrollbar.min.js"></script>
 <script>
     $('.js-pscroll').each(function(){
         $(this).css('position', 'relative');
         $(this).css('overflow', 'hidden');
-        var ps = new PerfectScrollbar(this, {});
-    });
-    wheelSpeed: 1;
-    scrollingThreshold: 1000;
-    wheelPropagation: false;
-    $(window).on('resize', function(){
-        ps.update();
-    });
-</script>
-<script src="js/main.js"></script>
-<script>
-    function swapProductView(targetSrc) {
-        document.getElementById('masterProductWindow').src = targetSrc;
-    }
-    document.querySelector('.btn-num-product-down').addEventListener('click', function() {
-        let input = this.closest('div').querySelector('.num-product');
-        let currentValue = parseInt(input.value) || 1;
-        if(currentValue > 1) {
-            input.value = currentValue - 1;
-        }
-    });
-    document.querySelector('.btn-num-product-up').addEventListener('click', function() {
-        let input = this.closest('div').querySelector('.num-product');
-        let currentValue = parseInt(input.value) || 1;
-        input.value = currentValue + 1;
+        var ps = new PerfectScrollbar(this, {
+            wheelSpeed: 1,
+            scrollingThreshold: 1000,
+            wheelPropagation: false
+        });
+        $(window).on('resize', function(){
+            ps.update();
+        });
     });
 </script>
+<script src="../../assests/js/main.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
