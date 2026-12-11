@@ -32,6 +32,120 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
     }
 }
 
+// Address form values
+$address_error = '';
+$address_success = '';
+$form_values = [
+    'id' => '',
+    'full_name' => '',
+    'mobile' => '',
+    'address1' => '',
+    'address2' => '',
+    'city' => '',
+    'state' => '',
+    'pincode' => '',
+    'country' => ''
+];
+
+// Handle adding or updating an address
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['address_action'])) {
+
+    $action = $_POST['address_action'];
+
+    foreach ($form_values as $key => $value) {
+        if ($key !== 'id') {
+            $form_values[$key] = trim($_POST[$key] ?? '');
+        }
+    }
+
+    $required_fields = [
+        'full_name', 'mobile', 'address1',
+        'city', 'state', 'pincode', 'country'
+    ];
+
+    foreach ($required_fields as $field) {
+        if ($form_values[$field] === '') {
+            $address_error = 'Please fill in all required address fields.';
+            break;
+        }
+    }
+
+    if ($address_error === '') {
+        try {
+            if ($action === 'add') {
+
+                $sql = "INSERT INTO addresses
+                    (user_id, full_name, mobile, address1, address2,
+                     city, state, pincode, country)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+                $stmt = $pdo->prepare($sql);
+                $stmt->execute([
+                    $user_id,
+                    $form_values['full_name'],
+                    $form_values['mobile'],
+                    $form_values['address1'],
+                    $form_values['address2'],
+                    $form_values['city'],
+                    $form_values['state'],
+                    $form_values['pincode'],
+                    $form_values['country']
+                ]);
+
+            } elseif ($action === 'update') {
+
+                $address_id = (int)($_POST['address_id'] ?? 0);
+
+                $sql = "UPDATE addresses SET
+                    full_name = ?,
+                    mobile = ?,
+                    address1 = ?,
+                    address2 = ?,
+                    city = ?,
+                    state = ?,
+                    pincode = ?,
+                    country = ?
+                    WHERE id = ? AND user_id = ?";
+
+                $stmt = $pdo->prepare($sql);
+                $stmt->execute([
+                    $form_values['full_name'],
+                    $form_values['mobile'],
+                    $form_values['address1'],
+                    $form_values['address2'],
+                    $form_values['city'],
+                    $form_values['state'],
+                    $form_values['pincode'],
+                    $form_values['country'],
+                    $address_id,
+                    $user_id
+                ]);
+
+                if ($stmt->rowCount() === 0) {
+                    $check = $pdo->prepare(
+                        "SELECT id FROM addresses WHERE id = ? AND user_id = ?"
+                    );
+                    $check->execute([$address_id, $user_id]);
+
+                    if (!$check->fetch()) {
+                        throw new Exception('Address not found.');
+                    }
+                }
+
+            } else {
+                throw new Exception('Invalid address action.');
+            }
+
+            header("Location: profile.php?address_saved=1");
+            exit();
+
+        } catch (Exception $e) {
+            $address_error = 'Unable to save the address. Please try again.';
+        }
+    }
+}
+
+
 try {
     // Fetch logged-in user details from the users table
     $stmt = $pdo->prepare("SELECT first_name, last_name, email, mobile, created_at FROM users WHERE id = :id");
@@ -39,9 +153,43 @@ try {
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
     // Fetch user's saved delivery addresses
-    $addr_stmt = $pdo->prepare("SELECT id, full_name, mobile, address1, address2, city, state, pincode FROM addresses WHERE user_id = :user_id");
-    $addr_stmt->execute(['user_id' => $user_id]);
-    $addresses = $addr_stmt->fetchAll(PDO::FETCH_ASSOC);
+   
+// Fetch user's saved delivery addresses
+$addr_stmt = $pdo->prepare("
+    SELECT id, full_name, mobile, address1, address2,
+           city, state, pincode, country
+    FROM addresses
+    WHERE user_id = :user_id
+    ORDER BY id DESC
+");
+$addr_stmt->execute(['user_id' => $user_id]);
+$addresses = $addr_stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Fetch address details when the user clicks Edit
+$edit_address = null;
+
+if (isset($_GET['edit_address'])) {
+    $edit_id = (int)$_GET['edit_address'];
+
+    $edit_stmt = $pdo->prepare("
+        SELECT id, full_name, mobile, address1, address2,
+               city, state, pincode, country
+        FROM addresses
+        WHERE id = :id AND user_id = :user_id
+    ");
+
+    $edit_stmt->execute([
+        'id' => $edit_id,
+        'user_id' => $user_id
+    ]);
+
+    $edit_address = $edit_stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$edit_address) {
+        $address_error = 'Address not found.';
+    }
+}
+
 
     // Fetch user's order history
     $order_stmt = $pdo->prepare("SELECT id, order_number, total_amount, status, created_at FROM orders WHERE user_id = :user_id ORDER BY created_at DESC");
@@ -51,6 +199,26 @@ try {
 } catch (PDOException $e) {
     die("Database error: " . $e->getMessage());
 }
+
+// Set form values when editing an existing address
+// Set form values when editing an existing address
+$is_editing = !empty($edit_address) ||
+    ($_SERVER['REQUEST_METHOD'] === 'POST' &&
+     ($_POST['address_action'] ?? '') === 'update');
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' && $is_editing) {
+    $form_values = $edit_address;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $is_editing) {
+    $form_values['id'] = (int)($_POST['address_id'] ?? 0);
+}
+
+// Show success message after saving
+if (isset($_GET['address_saved'])) {
+    $address_success = 'Your delivery address has been saved successfully.';
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -213,39 +381,180 @@ try {
                 </div>
             </div>
 
-            <div class="col-xl-3 col-lg-4">
-                <div class="profile-card p-4 bg-white h-100 d-flex flex-column">
-                    <div class="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3">
-                        <h5 class="fw-bold text-dark m-0">
-                            <i class="fa-solid fa-location-dot me-2 text-primary"></i>Delivery Addresses
-                        </h5>
-                        <span class="badge bg-primary rounded-pill"><?php echo count($addresses); ?> Saved</span>
+           
+<div class="col-xl-4 col-lg-4">
+    <div class="profile-card p-4 bg-white h-100">
+
+        <div class="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3">
+            <h5 class="fw-bold text-dark m-0">
+                <i class="fa-solid fa-location-dot me-2 text-primary"></i>
+                Delivery Addresses
+            </h5>
+
+            <span class="badge bg-primary rounded-pill">
+                <?php echo count($addresses); ?> Saved
+            </span>
+        </div>
+
+        <?php if ($address_success): ?>
+            <div class="alert alert-success small">
+                <?php echo htmlspecialchars($address_success); ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($address_error): ?>
+            <div class="alert alert-danger small">
+                <?php echo htmlspecialchars($address_error); ?>
+            </div>
+        <?php endif; ?>
+
+        <div class="overflow-auto pe-1 mb-3" style="max-height: 280px;">
+
+            <?php if (!empty($addresses)): ?>
+
+                <?php foreach ($addresses as $addr): ?>
+
+                    <div class="border rounded-3 p-3 mb-3 bg-light small shadow-sm">
+
+                        <p class="mb-1 fw-bold text-dark">
+                            <?php echo htmlspecialchars($addr['full_name']); ?>
+                        </p>
+
+                        <p class="mb-2 text-muted">
+                            <i class="fa-solid fa-phone me-1 fa-xs"></i>
+                            <?php echo htmlspecialchars($addr['mobile']); ?>
+                        </p>
+
+                        <p class="mb-1 text-secondary">
+                            <?php echo htmlspecialchars($addr['address1']); ?>
+
+                            <?php if (!empty($addr['address2'])): ?>
+                                , <?php echo htmlspecialchars($addr['address2']); ?>
+                            <?php endif; ?>
+                        </p>
+
+                        <p class="mb-1 text-secondary">
+                            <?php echo htmlspecialchars($addr['city'] . ', ' . $addr['state'] . ' - ' . $addr['pincode']); ?>
+                        </p>
+
+                        <p class="mb-2 text-secondary">
+                            <?php echo htmlspecialchars($addr['country']); ?>
+                        </p>
+
+                        <a href="profile.php?edit_address=<?php echo (int)$addr['id']; ?>#address-form"
+                           class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                            <i class="fa-solid fa-pen me-1"></i> Edit
+                        </a>
+
                     </div>
-                    
-                    <div class="overflow-auto flex-grow-1 pe-1" style="max-height: 460px;">
-                        <?php if (!empty($addresses)): ?>
-                            <?php foreach ($addresses as $addr): ?>
-                                <div class="border rounded-3 p-3 mb-3 bg-light border-1 position-relative small shadow-sm">
-                                    <?php if (isset($addr['is_default']) && $addr['is_default'] == 1): ?>
-                                        <span class="badge bg-success position-absolute top-0 end-0 m-2 rounded-pill">Default</span>
-                                    <?php endif; ?>
-                                    <p class="mb-1 fw-bold text-dark"><?php echo htmlspecialchars($addr['full_name']); ?></p>
-                                    <p class="mb-2 text-muted"><i class="fa-solid fa-phone me-1 fa-xs"></i> <?php echo htmlspecialchars($addr['mobile']); ?></p>
-                                    <p class="mb-1 text-secondary"><?php echo htmlspecialchars($addr['address1'] . ', ' . $addr['address2']); ?></p>
-                                    <p class="mb-0 text-secondary"><?php echo htmlspecialchars($addr['city'] . ', ' . $addr['state'] . ' - ' . $addr['pincode']); ?></p>
-                                </div>
-                            <?php endforeach; ?>
-                        <?php else: ?>
-                            <div class="text-center py-5 text-muted my-auto">
-                                <i class="fa-regular fa-address-book fa-3x mb-3 opacity-50"></i>
-                                <p class="small mb-0">No delivery addresses saved in system.</p>
-                            </div>
-                        <?php endif; ?>
-                    </div>
+
+                <?php endforeach; ?>
+
+            <?php else: ?>
+
+                <div class="text-center py-4 text-muted">
+                    <i class="fa-regular fa-address-book fa-3x mb-3 opacity-50"></i>
+                    <p class="small mb-0">No delivery addresses saved yet.</p>
+                </div>
+
+            <?php endif; ?>
+
+        </div>
+
+        <hr>
+
+        <h6 class="fw-bold text-dark mb-3" id="address-form">
+            <?php echo $is_editing ? 'Edit Delivery Address' : 'Add New Delivery Address'; ?>
+        </h6>
+
+        <form method="POST" action="profile.php#address-form">
+
+            <input type="hidden" name="address_action"
+                   value="<?php echo $is_editing ? 'update' : 'add'; ?>">
+
+            <?php if ($is_editing): ?>
+                <input type="hidden" name="address_id"
+                       value="<?php echo (int)$form_values['id']; ?>">
+            <?php endif; ?>
+
+            <div class="mb-2">
+                <label class="form-label small fw-semibold">Full Name *</label>
+                <input type="text" name="full_name" class="form-control"
+                       value="<?php echo htmlspecialchars($form_values['full_name']); ?>"
+                       required>
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label small fw-semibold">Mobile Number *</label>
+                <input type="text" name="mobile" class="form-control"
+                       value="<?php echo htmlspecialchars($form_values['mobile']); ?>"
+                       required>
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label small fw-semibold">Address *</label>
+                <input type="text" name="address1" class="form-control"
+                       value="<?php echo htmlspecialchars($form_values['address1']); ?>"
+                       required>
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label small fw-semibold">Address 2</label>
+                <input type="text" name="address2" class="form-control"
+                       value="<?php echo htmlspecialchars($form_values['address2']); ?>">
+            </div>
+
+            <div class="row">
+                <div class="col-6 mb-2">
+                    <label class="form-label small fw-semibold">City *</label>
+                    <input type="text" name="city" class="form-control"
+                           value="<?php echo htmlspecialchars($form_values['city']); ?>"
+                           required>
+                </div>
+
+                <div class="col-6 mb-2">
+                    <label class="form-label small fw-semibold">State *</label>
+                    <input type="text" name="state" class="form-control"
+                           value="<?php echo htmlspecialchars($form_values['state']); ?>"
+                           required>
                 </div>
             </div>
 
-            <div class="col-xl-6 col-lg-12">
+            <div class="row">
+                <div class="col-6 mb-2">
+                    <label class="form-label small fw-semibold">Pincode *</label>
+                    <input type="text" name="pincode" class="form-control"
+                           value="<?php echo htmlspecialchars($form_values['pincode']); ?>"
+                           required>
+                </div>
+
+                <div class="col-6 mb-2">
+                    <label class="form-label small fw-semibold">Country *</label>
+                    <input type="text" name="country" class="form-control"
+                           value="<?php echo htmlspecialchars($form_values['country']); ?>"
+                           required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary rounded-pill w-100 mt-3">
+                <i class="fa-solid fa-save me-2"></i>
+                <?php echo $is_editing ? 'Update Address' : 'Save Address'; ?>
+            </button>
+
+            <?php if ($is_editing): ?>
+                <a href="profile.php#address-form"
+                   class="btn btn-outline-secondary rounded-pill w-100 mt-2">
+                    Cancel Editing
+                </a>
+            <?php endif; ?>
+
+        </form>
+
+    </div>
+</div>
+
+
+            <div class="col-xl-5 col-lg-12">
                 <div class="profile-card p-4 bg-white h-100 d-flex flex-column justify-content-between">
                     <div class="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3">
                         <h5 class="fw-bold text-dark m-0">
