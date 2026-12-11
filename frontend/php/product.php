@@ -2,24 +2,23 @@
 session_start();
 require_once '../../config/db.php';
 
-if (!isset($_SESSION['user_id'])) {
-    $_SESSION['user_id'] = 1;
-}
-$user_id = $_SESSION['user_id'];
+$user_id = $_SESSION['user_id'] ?? null;
 
 // === WISHLIST COUNTER & SAVED IDS ===
 $wishlist_ids = [];
-try {
-    $w_stmt = $pdo->prepare("
-        SELECT w.product_id 
-        FROM wishlist w
-        JOIN products p ON w.product_id = p.id
-        WHERE w.user_id = :user_id AND p.status = 1
-    ");
-    $w_stmt->execute([':user_id' => $user_id]);
-    $wishlist_ids = array_map('intval', $w_stmt->fetchAll(PDO::FETCH_COLUMN));
-} catch (PDOException $e) {
-    $wishlist_ids = [];
+if ($user_id !== null) {
+    try {
+        $w_stmt = $pdo->prepare("
+            SELECT w.product_id 
+            FROM wishlist w
+            JOIN products p ON w.product_id = p.id
+            WHERE w.user_id = :user_id AND p.status = 1
+        ");
+        $w_stmt->execute([':user_id' => $user_id]);
+        $wishlist_ids = array_map('intval', $w_stmt->fetchAll(PDO::FETCH_COLUMN));
+    } catch (PDOException $e) {
+        $wishlist_ids = [];
+    }
 }
 $wishlist_count = count($wishlist_ids);
 
@@ -162,10 +161,11 @@ try {
 					</div>
 
 					<div class="right-top-bar flex-w h-full">
-						<a href="#" class="flex-c-m trans-04 p-lr-25">Help & FAQs</a>
-						<a href="../../customer/profile.php" class="flex-c-m trans-04 p-lr-25">My Account</a>
-						<a href="#" class="flex-c-m trans-04 p-lr-25">EN</a>
-						<a href="#" class="flex-c-m trans-04 p-lr-25">USD</a>
+						<a href="contact.php" class="flex-c-m trans-04 p-lr-25">Help & FAQs</a>
+						<a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php'; ?>"
+                           class="flex-c-m trans-04 p-lr-25">
+                           My Account
+                        </a>
 					</div>
 				</div>
 			</div>
@@ -203,18 +203,11 @@ try {
                             <i class="zmdi zmdi-favorite-outline"></i>
                         </a>
                         <div>
-                            <ul class="main-menu menu-session">
-                                <li>
-                                    <a href="../../customer/profile.php" class="icon-header-item cl2 hov-cl1 trans-04 p-l-10 p-r-22" style="font-size: 24px;">
-                                       <i class="zmdi zmdi-account"></i>
-                                    </a>
-                                    <ul class="sub-menu">
-                                        <li><a href="../../customer/profile.php">My Profile</a></li>
-                                        <li><a href="../../customer/my-orders.php">Purchase History</a></li>
-                                        <li><a href="logout.php">Logout</a></li>
-                                    </ul>
-                                </li>
-                            </ul>
+                          <a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php'; ?>"
+                             class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11"
+                             style="font-size: 24px;">
+                               <i class="zmdi zmdi-account"></i>
+                           </a>
                         </div>
 					</div>
 				</nav>
@@ -235,7 +228,7 @@ try {
 				<a href="wishlist.php" class="dis-block icon-header-item cl2 hov-cl1 trans-04 p-r-11 p-l-10 icon-header-noti" data-notify="<?php echo $wishlist_count; ?>">
 					<i class="zmdi zmdi-favorite-outline"></i>
 				</a>
-				<a href="../../customer/profile.php" class="icon-header-item cl2 hov-cl1 trans-04 p-r-11 p-l-22">
+				<a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php'; ?>" class="icon-header-item cl2 hov-cl1 trans-04 p-r-11 p-l-22">
                     <i class="zmdi zmdi-account"></i>
                 </a>
 			</div>
