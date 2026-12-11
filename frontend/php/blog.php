@@ -375,11 +375,11 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 						<!-- item blog -->
 						<div class="p-b-63">
 							<div class="hov-img0 how-pos5-parent">
-                                <img src="../../assests/images/blog-04.jpg" alt="IMG-BLOG">
+                                <img src="../../assests/images/blog-05.jpg" alt="IMG-BLOG">
 
                                    <div class="flex-col-c-m size-123 bg9 how-pos5">
                                        <span class="ltext-107 cl2 txt-center">
-                                          22
+                                          18
                                        </span>
 
                                         <span class="stext-109 cl3 txt-center">
@@ -468,13 +468,6 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 
 				<div class="col-md-4 col-lg-3 p-b-80">
 					<div class="side-menu">
-						<div class="bor17 of-hidden pos-relative">
-							<input class="stext-103 cl2 plh4 size-116 p-l-28 p-r-55" type="text" name="search" placeholder="Search">
-
-							<button class="flex-c-m size-122 ab-t-r fs-18 cl4 hov-cl1 trans-04">
-								<i class="zmdi zmdi-search"></i>
-							</button>
-						</div>
 
 						<div class="p-t-55">
 							<h4 class="mtext-112 cl2 p-b-33">
