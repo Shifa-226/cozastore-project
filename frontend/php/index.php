@@ -223,6 +223,7 @@ try {
                            class="flex-c-m trans-04 p-lr-25">
                            My Account
                         </a>
+
 					</div>
 				</div>
 			</div>
@@ -442,7 +443,7 @@ try {
 								
 							<div class="layer-slick1 animated visible-false" data-appear="rotateInUpRight" data-delay="800">
 								<h2 class="ltext-201 cl2 p-t-19 p-b-43 respon1">
-									New arrivals
+									New arrivals Test
 								</h2>
 							</div>
 								
