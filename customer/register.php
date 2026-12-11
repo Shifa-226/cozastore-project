@@ -1,17 +1,55 @@
 
 <?php
 session_start();
-
 require_once '../config/db.php';
 
 $message = "";
 $message_type = "";
 
-// Keep the original destination, if any
+// Validate the return destination
+function getSafeReturn($url) {
+    $url = trim($url ?? '');
+
+    if ($url === '') {
+        return '';
+    }
+
+    if (
+        preg_match('/^[a-z][a-z0-9+.-]*:/i', $url) ||
+        strpos($url, '//') === 0 ||
+        strpos($url, '\\') !== false
+    ) {
+        return '';
+    }
+
+    $parts = parse_url($url);
+
+    if ($parts === false || empty($parts['path'])) {
+        return '';
+    }
+
+    $path = rawurldecode($parts['path']);
+
+    if (
+        strpos($path, '//') !== false ||
+        preg_match('#(^|/)\.\.?(/|$)#', $path)
+    ) {
+        return '';
+    }
+
+    return $url;
+}
+
+// Preserve destination from GET or POST
 $redirect = (
-    isset($_GET['redirect']) && $_GET['redirect'] === 'checkout'
+    ($_POST['redirect'] ?? $_GET['redirect'] ?? '') === 'checkout'
 ) ? 'checkout' : '';
 
+$return_url = getSafeReturn(
+    $_POST['return'] ?? $_GET['return'] ?? ''
+);
+
+// Handle registration
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $first_name = trim($_POST['first_name'] ?? '');
@@ -19,11 +57,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email      = trim($_POST['email'] ?? '');
     $mobile     = trim($_POST['mobile'] ?? '');
     $password   = $_POST['password'] ?? '';
-
-    // Preserve redirect after form submission
-    $redirect = (
-        isset($_POST['redirect']) && $_POST['redirect'] === 'checkout'
-    ) ? 'checkout' : '';
 
     if (
         empty($first_name) || empty($last_name) ||
@@ -73,19 +106,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'password' => $hashed_password
                 ]);
 
-                // Automatically log in the newly registered user
+                // Automatically log in the new customer
                 $new_user_id = $pdo->lastInsertId();
+
+                session_regenerate_id(true);
 
                 $_SESSION['user_id'] = $new_user_id;
                 $_SESSION['user_name'] = $first_name . ' ' . $last_name;
                 $_SESSION['user_email'] = $email;
 
-                // Return to checkout if that was the original destination
+                // Return to the original destination
                 if ($redirect === 'checkout') {
                     header("Location: checkout.php");
+                } elseif ($return_url !== '') {
+                    header("Location: ../" . ltrim($return_url, '/'));
                 } else {
                     header("Location: ../frontend/php/index.php");
                 }
+
                 exit();
             }
 
@@ -95,8 +133,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
-?>
 
+// Build Login link while preserving destination
+$login_params = [];
+
+if ($redirect === 'checkout') {
+    $login_params['redirect'] = 'checkout';
+} elseif ($return_url !== '') {
+    $login_params['return'] = $return_url;
+}
+
+$login_link = 'login.php';
+
+if (!empty($login_params)) {
+    $login_link .= '?' . http_build_query($login_params);
+}
+?>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -104,51 +156,75 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Customer Registration</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
+
 <body class="bg-light">
 
 <div class="container mt-5">
     <div class="row justify-content-center">
         <div class="col-md-6">
             <div class="card shadow-sm">
+
                 <div class="card-header bg-primary text-white text-center">
                     <h4>Customer Registration</h4>
                 </div>
+
                 <div class="card-body p-4">
-                    
+
                     <?php if (!empty($message)): ?>
-                        <div class="alert alert-<?php echo $message_type; ?>" role="alert">
-                            <?php echo $message; ?>
+                        <div class="alert alert-<?php echo htmlspecialchars($message_type); ?>" role="alert">
+                            <?php echo htmlspecialchars($message); ?>
                         </div>
                     <?php endif; ?>
 
                     <form action="register.php" method="POST">
+
+                        <input type="hidden" name="redirect"
+                               value="<?php echo htmlspecialchars($redirect); ?>">
+
+                        <input type="hidden" name="return"
+                               value="<?php echo htmlspecialchars($return_url); ?>">
+
                         <div class="mb-3">
                             <label class="form-label">First Name</label>
                             <input type="text" name="first_name" class="form-control" required>
                         </div>
+
                         <div class="mb-3">
                             <label class="form-label">Last Name</label>
                             <input type="text" name="last_name" class="form-control" required>
                         </div>
+
                         <div class="mb-3">
                             <label class="form-label">Email Address</label>
                             <input type="email" name="email" class="form-control" required>
                         </div>
+
                         <div class="mb-3">
                             <label class="form-label">Mobile Number</label>
                             <input type="text" name="mobile" class="form-control" required>
                         </div>
+
                         <div class="mb-3">
                             <label class="form-label">Password</label>
                             <input type="password" name="password" class="form-control" required>
                         </div>
-                        <button type="submit" class="btn btn-primary w-100">Register</button>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            Register
+                        </button>
+
                     </form>
-                    
+
                     <div class="text-center mt-3">
-                        <p>Already have an account? <a href="login.php">Login here</a></p>
+                        <p>
+                            Already have an account?
+                            <a href="<?php echo htmlspecialchars($login_link); ?>">
+                                Login here
+                            </a>
+                        </p>
                     </div>
 
                 </div>
