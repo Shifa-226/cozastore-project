@@ -159,12 +159,10 @@ try {
                     <div class="left-top-bar">
                         Free shipping for standard order over $100
                     </div>
-                    <div class="right-top-bar flex-w h-full">
-                        <a href="#" class="flex-c-m trans-04 p-lr-25">Help & FAQs</a>
-                        <a href="../../customer/profile.php" class="flex-c-m trans-04 p-lr-25">My Account</a>
-                        <a href="#" class="flex-c-m trans-04 p-lr-25">EN</a>
-                        <a href="#" class="flex-c-m trans-04 p-lr-25">USD</a>
-                    </div>
+                    <a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php'; ?>"
+                           class="flex-c-m trans-04 p-lr-25">
+                           My Account
+                        </a>
                 </div>
             </div>
 
@@ -194,18 +192,11 @@ try {
                            <i class="zmdi zmdi-favorite-outline"></i>
                         </a>
                         <div>
-                            <ul class="main-menu menu-session">
-                                <li>
-                                    <a href="../../customer/profile.php" class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11" style="font-size: 24px;">
-                                       <i class="zmdi zmdi-account"></i>
-                                    </a>
-                                    <ul class="sub-menu">
-                                        <li><a href="../../customer/profile.php">My Profile</a></li>
-                                        <li><a href="../../customer/my-orders.php">Purchase History</a></li>
-                                        <li><a href="logout.php">Logout</a></li>
-                                    </ul>
-                                </li>
-                            </ul>
+                            <a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php'; ?>"
+                             class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11"
+                             style="font-size: 24px;">
+                               <i class="zmdi zmdi-account"></i>
+                           </a>
                         </div>
                     </div>
                 </nav>
