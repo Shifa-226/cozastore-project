@@ -33,14 +33,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_cart'])) {
     unset($cart_item);
 
     if (!$found) {
-        $_SESSION['cart'][] = [
-            'product_id' => $product_id,
-            'quantity'   => $qty,
-            'size'       => $size,
-            'color'      => $color
-        ];
-    }
-    $cart_added_msg = 'Added to your cart!';
+    $_SESSION['cart'][] = [
+        'product_id' => $product_id,
+        'quantity'   => $qty,
+        'size'       => $size,
+        'color'      => $color
+    ];
+}
+
+// Redirect to shopping cart after adding product
+header("Location: ../frontend/php/shoping-cart.php");
+exit();
 }
 
 // Fetch main product details
