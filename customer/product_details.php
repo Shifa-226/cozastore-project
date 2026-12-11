@@ -2,10 +2,7 @@
 session_start();
 require_once '../config/db.php';
 
-if (!isset($_SESSION['user_id'])) {
-    $_SESSION['user_id'] = 1;
-}
-$user_id = $_SESSION['user_id'];
+$user_id = $_SESSION['user_id'] ?? null;
 
 // Validate product ID from URL
 $product_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
@@ -90,6 +87,7 @@ try {
 
 // Live wishlist counter
 $wishlist_count = 0;
+if($user_id !== null){
 try {
     $count_stmt = $pdo->prepare("
         SELECT COUNT(*) 
@@ -101,6 +99,7 @@ try {
     $wishlist_count = (int)$count_stmt->fetchColumn();
 } catch (PDOException $e) {
     $wishlist_count = 0;
+}
 }
 
 // Live cart counter
@@ -161,10 +160,11 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 					</div>
 
 					<div class="right-top-bar flex-w h-full">
-						<a href="#" class="flex-c-m trans-04 p-lr-25">Help & FAQs</a>
-						<a href="profile.php" class="flex-c-m trans-04 p-lr-25">My Account</a>
-						<a href="#" class="flex-c-m trans-04 p-lr-25">EN</a>
-						<a href="#" class="flex-c-m trans-04 p-lr-25">USD</a>
+						<a href="contact.php" class="flex-c-m trans-04 p-lr-25">Help & FAQs</a>
+						<a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php'; ?>"
+                           class="flex-c-m trans-04 p-lr-25">
+                           My Account
+                        </a>
 					</div>
 				</div>
 			</div>
@@ -198,19 +198,12 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 						</a>
 
 						<div>
-							<ul class="main-menu menu-session">
-								<li>
-									<a href="profile.php" class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11" style="font-size: 24px;">
-										<i class="zmdi zmdi-account"></i>
-									</a>
-									<ul class="sub-menu">
-										<li><a href="profile.php">My Profile</a></li>
-										<li><a href="my-orders.php">Purchase History</a></li>
-										<li><a href="../frontend/php/logout.php">Logout</a></li>
-									</ul>
-								</li>
-							</ul>
-						</div>
+                          <a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php'; ?>"
+                             class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11"
+                             style="font-size: 24px;">
+                               <i class="zmdi zmdi-account"></i>
+                           </a>
+                        </div>
 					</div>
 				</nav>
 			</div>	
