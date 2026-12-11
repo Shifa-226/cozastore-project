@@ -82,11 +82,10 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 							Help & FAQs
 						</a>
 
-						<a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php'; ?>"
-                           class="flex-c-m trans-04 p-lr-25">
-                           My Account
-                        </a>
-					</div>
+						<a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php?return=' . urlencode('frontend/php/blog.php'); ?>"
+   class="flex-c-m trans-04 p-lr-25">
+   My Account
+</a>
 				</div>
 			</div>
 
@@ -137,11 +136,11 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 						</a>
 
 						<div>
-							 <a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php'; ?>"
-                             class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11"
-                             style="font-size: 24px;">
-                               <i class="zmdi zmdi-account"></i>
-                           </a>
+							 <a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php?return=' . urlencode('frontend/php/blog.php'); ?>"
+   class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11"
+   style="font-size: 24px;">
+   <i class="zmdi zmdi-account"></i>
+</a>
 						</div>
 					</div>
 				</nav>
@@ -165,7 +164,7 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 					<i class="zmdi zmdi-favorite-outline"></i>
 				</a>
 
-				 <a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php'; ?>"
+				 <a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php?return=' . urlencode('frontend/php/blog.php'); ?>"
                              class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11"
                              style="font-size: 24px;">
                                <i class="zmdi zmdi-account"></i>
@@ -195,7 +194,7 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 							Help & FAQs
 						</a>
 
-						<a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php'; ?>" class="flex-c-m p-lr-10 trans-04">
+						<a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php?return=' . urlencode('frontend/php/blog.php'); ?>" class="flex-c-m p-lr-10 trans-04">
 							My Account
 						</a>
 					</div>

@@ -162,10 +162,10 @@ try {
 
 					<div class="right-top-bar flex-w h-full">
 						<a href="contact.php" class="flex-c-m trans-04 p-lr-25">Help & FAQs</a>
-						<a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php'; ?>"
-                           class="flex-c-m trans-04 p-lr-25">
-                           My Account
-                        </a>
+						<a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php?return=' . urlencode('frontend/php/product.php'); ?>"
+   class="flex-c-m trans-04 p-lr-25">
+   My Account
+</a>
 					</div>
 				</div>
 			</div>
@@ -203,11 +203,11 @@ try {
                             <i class="zmdi zmdi-favorite-outline"></i>
                         </a>
                         <div>
-                          <a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php'; ?>"
-                             class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11"
-                             style="font-size: 24px;">
-                               <i class="zmdi zmdi-account"></i>
-                           </a>
+                          <a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php?return=' . urlencode('frontend/php/product.php'); ?>"
+   class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11"
+   style="font-size: 24px;">
+   <i class="zmdi zmdi-account"></i>
+</a>
                         </div>
 					</div>
 				</nav>
@@ -228,7 +228,7 @@ try {
 				<a href="wishlist.php" class="dis-block icon-header-item cl2 hov-cl1 trans-04 p-r-11 p-l-10 icon-header-noti" data-notify="<?php echo $wishlist_count; ?>">
 					<i class="zmdi zmdi-favorite-outline"></i>
 				</a>
-				<a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php'; ?>" class="icon-header-item cl2 hov-cl1 trans-04 p-r-11 p-l-22">
+				<a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php?return=' . urlencode('frontend/php/product.php'); ?>" class="icon-header-item cl2 hov-cl1 trans-04 p-r-11 p-l-22">
                     <i class="zmdi zmdi-account"></i>
                 </a>
 			</div>
