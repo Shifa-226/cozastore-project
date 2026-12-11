@@ -58,7 +58,8 @@ try {
 }
 
 // Handle Quantity Updates Action via POST
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_cart'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' &&
+    (isset($_POST['update_cart']) || isset($_POST['auto_update_cart'])))  {
     if (!empty($_SESSION['cart']) && isset($_POST['cart_qty'])) {
         foreach ($_POST['cart_qty'] as $key => $new_qty) {
             $key = intval($key);
@@ -317,10 +318,6 @@ try {
                                         ?>
                                     </table>
                                 </div>
-
-                                <div class="flex-w flex-r-m bor15 p-t-18 p-b-15 p-lr-40 p-lr-15-sm">
-                                    <button type="submit" name="update_cart" class="flex-c-m stext-101 cl2 size-119 bg8 bor13 hov-btn3 p-lr-15 trans-04 pointer m-tb-10">Update Cart</button>
-                                </div>
                             </div>
                         </div>
 
@@ -529,6 +526,25 @@ try {
 	</script>
 <!--===============================================================================================-->
 	<script src="../../assests/js/main.js"></script>
+    <script>
+document.querySelectorAll('.btn-num-product-up, .btn-num-product-down')
+.forEach(function(button) {
+    button.addEventListener('click', function() {
+        setTimeout(function() {
+            const form = button.closest('form');
+
+            if (form) {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'auto_update_cart';
+                input.value = '1';
+                form.appendChild(input);
+                form.submit();
+            }
+        }, 200);
+    });
+});
+</script>
 
 </body>
 </html>
