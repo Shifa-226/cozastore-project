@@ -161,7 +161,7 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 
 					<div class="right-top-bar flex-w h-full">
 						<a href="contact.php" class="flex-c-m trans-04 p-lr-25">Help & FAQs</a>
-						<a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php'; ?>"
+						<a href="<?php echo ($user_id !== null) ? '../frontend/php/profile.php' : '../../customer/login.php'; ?>"
                            class="flex-c-m trans-04 p-lr-25">
                            My Account
                         </a>
@@ -198,7 +198,7 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 						</a>
 
 						<div>
-                          <a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php'; ?>"
+                          <a href="<?php echo ($user_id !== null) ? '../frontend/php/profile.php' : '../../customer/login.php'; ?>"
                              class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11"
                              style="font-size: 24px;">
                                <i class="zmdi zmdi-account"></i>
