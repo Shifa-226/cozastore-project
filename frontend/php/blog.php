@@ -32,20 +32,6 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
     }
 }
 
-try {
-    $stmt = $pdo->prepare("
-        SELECT p.*, GROUP_CONCAT(pi.image_path ORDER BY pi.id ASC) as all_images 
-        FROM products p 
-        LEFT JOIN product_images pi ON p.id = pi.product_id 
-        WHERE p.status = 1 
-        GROUP BY p.id 
-        ORDER BY p.id DESC
-    ");
-    $stmt->execute();
-    $db_products = $stmt->fetchAll(PDO::FETCH_ASSOC);
-} catch (PDOException $e) {
-    $db_products = [];
-}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -358,26 +344,24 @@ try {
 					<div class="p-r-45 p-r-0-lg">
 						<!-- item blog -->
 						<div class="p-b-63">
-							<a href="blog-detail.php" class="hov-img0 how-pos5-parent">
-								<img src="../../assests/images/blog-04.jpg" alt="IMG-BLOG">
+							<div class="hov-img0 how-pos5-parent">
+                                <img src="../../assests/images/blog-04.jpg" alt="IMG-BLOG">
 
-								<div class="flex-col-c-m size-123 bg9 how-pos5">
-									<span class="ltext-107 cl2 txt-center">
-										22
-									</span>
+                                <div class="flex-col-c-m size-123 bg9 how-pos5">
+                                   <span class="ltext-107 cl2 txt-center">
+                                       22
+                                   </span>
 
-									<span class="stext-109 cl3 txt-center">
-										Jan 2018
-									</span>
-								</div>
-							</a>
+                                   <span class="stext-109 cl3 txt-center">
+                                         Jan 2018
+                                   </span>
+                                </div>
+                            </div>
 
 							<div class="p-t-32">
-								<h4 class="p-b-15">
-									<a href="blog-detail.php" class="ltext-108 cl2 hov-cl1 trans-04">
-										8 Inspiring Ways to Wear Dresses in the Winter
-									</a>
-								</h4>
+								<h4 class="p-b-15 ltext-108 cl2">
+                                    8 Inspiring Ways to Wear Dresses in the Winter
+                                </h4>
 
 								<p class="stext-117 cl6">
 									Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos. Fusce eget dictum tortor. Donec dictum vitae sapien eu varius
@@ -399,37 +383,30 @@ try {
 											8 Comments
 										</span>
 									</span>
-
-									<a href="blog-detail.php" class="stext-101 cl2 hov-cl1 trans-04 m-tb-10">
-										Continue Reading
-										<i class="fa fa-long-arrow-right m-l-9"></i>
-									</a>
 								</div>
 							</div>
 						</div>
 
 						<!-- item blog -->
 						<div class="p-b-63">
-							<a href="blog-detail.php" class="hov-img0 how-pos5-parent">
-								<img src="../../assests/images/blog-05.jpg" alt="IMG-BLOG">
+							<div class="hov-img0 how-pos5-parent">
+                                <img src="../../assests/images/blog-04.jpg" alt="IMG-BLOG">
 
-								<div class="flex-col-c-m size-123 bg9 how-pos5">
-									<span class="ltext-107 cl2 txt-center">
-										18
-									</span>
+                                   <div class="flex-col-c-m size-123 bg9 how-pos5">
+                                       <span class="ltext-107 cl2 txt-center">
+                                          22
+                                       </span>
 
-									<span class="stext-109 cl3 txt-center">
-										Jan 2018
-									</span>
-								</div>
-							</a>
+                                        <span class="stext-109 cl3 txt-center">
+                                           Jan 2018
+                                        </span>
+                                    </div>
+                                </div>
 
 							<div class="p-t-32">
-								<h4 class="p-b-15">
-									<a href="blog-detail.php" class="ltext-108 cl2 hov-cl1 trans-04">
-										The Great Big List of Men’s Gifts for the Holidays 
-									</a>
-								</h4>
+								<h4 class="p-b-15 ltext-108 cl2">
+                                    The Great Big List of Men’s Gifts for the Holidays
+                                </h4>
 
 								<p class="stext-117 cl6">
 									Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos. Fusce eget dictum tortor. Donec dictum vitae sapien eu varius
@@ -451,37 +428,30 @@ try {
 											8 Comments
 										</span>
 									</span>
-
-									<a href="blog-detail.php" class="stext-101 cl2 hov-cl1 trans-04 m-tb-10">
-										Continue Reading
-										<i class="fa fa-long-arrow-right m-l-9"></i>
-									</a>
 								</div>
 							</div>
 						</div>
 
 						<!-- item blog -->
 						<div class="p-b-63">
-							<a href="blog-detail.php" class="hov-img0 how-pos5-parent">
-								<img src="../../assests/images/blog-06.jpg" alt="IMG-BLOG">
+							<div class="hov-img0 how-pos5-parent">
+    <img src="../../assests/images/blog-06.jpg" alt="IMG-BLOG">
 
-								<div class="flex-col-c-m size-123 bg9 how-pos5">
-									<span class="ltext-107 cl2 txt-center">
-										16
-									</span>
+    <div class="flex-col-c-m size-123 bg9 how-pos5">
+        <span class="ltext-107 cl2 txt-center">
+            16
+        </span>
 
-									<span class="stext-109 cl3 txt-center">
-										Jan 2018
-									</span>
-								</div>
-							</a>
+        <span class="stext-109 cl3 txt-center">
+            Jan 2018
+        </span>
+    </div>
+</div>
 
 							<div class="p-t-32">
-								<h4 class="p-b-15">
-									<a href="blog-detail.php" class="ltext-108 cl2 hov-cl1 trans-04">
-										5 Winter-to-Spring Fashion Trends to Try Now
-									</a>
-								</h4>
+								<h4 class="p-b-15 ltext-108 cl2">
+    5 Winter-to-Spring Fashion Trends to Try Now
+</h4>
 
 								<p class="stext-117 cl6">
 									Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos. Fusce eget dictum tortor. Donec dictum vitae sapien eu varius
@@ -504,10 +474,7 @@ try {
 										</span>
 									</span>
 
-									<a href="blog-detail.php" class="stext-101 cl2 hov-cl1 trans-04 m-tb-10">
-										Continue Reading
-										<i class="fa fa-long-arrow-right m-l-9"></i>
-									</a>
+									
 								</div>
 							</div>
 						</div>
