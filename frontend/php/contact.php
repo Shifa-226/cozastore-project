@@ -396,7 +396,7 @@ try {
 							</span>
 
 							<p class="stext-115 cl1 size-213 p-t-18">
-								+1 800 1236879
+								+1 967166879
 							</p>
 						</div>
 					</div>
@@ -412,7 +412,7 @@ try {
 							</span>
 
 							<p class="stext-115 cl1 size-213 p-t-18">
-								contact@example.com
+								<a href="mailto:support@cozastore.site.je" class="cl7 hov-cl1">support@cozastore.site.je</a>
 							</p>
 						</div>
 					</div>
