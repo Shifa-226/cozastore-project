@@ -1,60 +1,102 @@
+
 <?php
-// 1. Include the database connection bridge
+session_start();
+
 require_once '../config/db.php';
 
 $message = "";
 $message_type = "";
 
-// 2. Check if the user clicked the "Register" button
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    // Get data from form input fields
-    $first_name = trim($_POST['first_name']);
-    $last_name  = trim($_POST['last_name']);
-    $email      = trim($_POST['email']);
-    $mobile     = trim($_POST['mobile']);
-    $password   = $_POST['password'];
+// Keep the original destination, if any
+$redirect = (
+    isset($_GET['redirect']) && $_GET['redirect'] === 'checkout'
+) ? 'checkout' : '';
 
-    // 3. Simple Validation: Check if any fields are empty
-    if (empty($first_name) || empty($last_name) || empty($email) || empty($mobile) || empty($password)) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $first_name = trim($_POST['first_name'] ?? '');
+    $last_name  = trim($_POST['last_name'] ?? '');
+    $email      = trim($_POST['email'] ?? '');
+    $mobile     = trim($_POST['mobile'] ?? '');
+    $password   = $_POST['password'] ?? '';
+
+    // Preserve redirect after form submission
+    $redirect = (
+        isset($_POST['redirect']) && $_POST['redirect'] === 'checkout'
+    ) ? 'checkout' : '';
+
+    if (
+        empty($first_name) || empty($last_name) ||
+        empty($email) || empty($mobile) || empty($password)
+    ) {
         $message = "All fields are required!";
         $message_type = "danger";
+
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $message = "Please enter a valid email address.";
+        $message_type = "danger";
+
     } else {
         try {
-            // 4. Check if the Email or Mobile number already exists in the database
-            $check_sql = "SELECT id FROM users WHERE email = :email OR mobile = :mobile";
-            $check_stmt = $pdo->prepare($check_sql);
-            $check_stmt->execute(['email' => $email, 'mobile' => $mobile]);
+            // Check whether email or mobile already exists
+            $check_sql = "SELECT id FROM users
+                          WHERE email = :email OR mobile = :mobile";
 
-            if ($check_stmt->rowCount() > 0) {
+            $check_stmt = $pdo->prepare($check_sql);
+            $check_stmt->execute([
+                'email' => $email,
+                'mobile' => $mobile
+            ]);
+
+            if ($check_stmt->fetch()) {
                 $message = "Email or Mobile number is already registered!";
                 $message_type = "danger";
-            } else {
-                // 5. Hash the password securely as requested by the PDF project rule
-                $hashed_password = password_hash($password, PASSWORD_DEFAULT);
 
-                // 6. Insert the new user into the database table
-                $insert_sql = "INSERT INTO users (first_name, last_name, email, mobile, password, status) 
-                               VALUES (:first_name, :last_name, :email, :mobile, :password, 1)";
-                
+            } else {
+                $hashed_password = password_hash(
+                    $password,
+                    PASSWORD_DEFAULT
+                );
+
+                $insert_sql = "INSERT INTO users
+                    (first_name, last_name, email, mobile, password, status)
+                    VALUES
+                    (:first_name, :last_name, :email, :mobile, :password, 1)";
+
                 $insert_stmt = $pdo->prepare($insert_sql);
+
                 $insert_stmt->execute([
                     'first_name' => $first_name,
-                    'last_name'  => $last_name,
-                    'email'      => $email,
-                    'mobile'     => $mobile,
-                    'password'   => $hashed_password
+                    'last_name' => $last_name,
+                    'email' => $email,
+                    'mobile' => $mobile,
+                    'password' => $hashed_password
                 ]);
 
-                $message = "Registration successful! You can now log in.";
-                $message_type = "success";
+                // Automatically log in the newly registered user
+                $new_user_id = $pdo->lastInsertId();
+
+                $_SESSION['user_id'] = $new_user_id;
+                $_SESSION['user_name'] = $first_name . ' ' . $last_name;
+                $_SESSION['user_email'] = $email;
+
+                // Return to checkout if that was the original destination
+                if ($redirect === 'checkout') {
+                    header("Location: checkout.php");
+                } else {
+                    header("Location: ../frontend/php/index.php");
+                }
+                exit();
             }
+
         } catch (PDOException $e) {
-            $message = "Error: " . $e->getMessage();
+            $message = "Unable to complete registration. Please try again.";
             $message_type = "danger";
         }
     }
 }
 ?>
+
 
 <!DOCTYPE html>
 <html lang="en">
