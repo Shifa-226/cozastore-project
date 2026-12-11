@@ -2,15 +2,13 @@
 session_start();
 require_once '../../config/db.php';
 // Check or mimic active user session status
-if (!isset($_SESSION['user_id'])){
-    $_SESSION['user_id'] = 1;
-}
-$user_id = $_SESSION['user_id'];
+$user_id = $_SESSION['user_id'] ?? null;
 
 // ===================================================
 // DYNAMIC FEATURE: CALCULATE LIVE WISHLIST COUNTER (UPDATED)
 // ===================================================
 $wishlist_count = 0;
+if ($user_id !== null){
 try {
     // JOIN products to only count wishlist items where the product status is active (status = 1)
     $count_stmt = $pdo->prepare("
@@ -23,6 +21,7 @@ try {
     $wishlist_count = (int)$count_stmt->fetchColumn();
 } catch (PDOException $e) {
     $wishlist_count = 0; // Fallback on error
+}
 }
 
 // === CART COUNTER ===
@@ -94,20 +93,13 @@ try {
 					</div>
 
 					<div class="right-top-bar flex-w h-full">
-						<a href="#" class="flex-c-m trans-04 p-lr-25">
+						<a href="contact.php" class="flex-c-m trans-04 p-lr-25">
 							Help & FAQs
 						</a>
 
-						<a href="#" class="flex-c-m trans-04 p-lr-25">
-							My Account
-						</a>
-
-						<a href="#" class="flex-c-m trans-04 p-lr-25">
-							EN
-						</a>
-
-						<a href="#" class="flex-c-m trans-04 p-lr-25">
-							USD
+						<a href="??php echo ($user_id !== null) ? ?profile.php? : ?../../customer/login.php?; ??"
+                           class="flex-c-m trans-04 p-lr-25">
+                           My Account
 						</a>
 					</div>
 				</div>
@@ -189,18 +181,11 @@ try {
                                <i class="zmdi zmdi-favorite-outline"></i>
                             </a>
 							<div>
-                        <ul class="main-menu menu-session">
-                            <li>
-                                <a href="../../customer/profile.php" class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11" style="font-size: 24px;">
-                                   <i class="zmdi zmdi-account"></i>
-                                </a>
-                                <ul class="sub-menu">
-                                    <li><a href="../../customer/profile.php">My Profile</a></li>
-                                    <li><a href="../../customer/my-orders.php">Purchase History</a></li>
-                                    <li><a href="../../customer/logout.php">Logout</a></li>
-                                </ul>
-                            </li>
-                        </ul>
+                        <a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php'; ?>"
+                             class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11"
+                             style="font-size: 24px;">
+                               <i class="zmdi zmdi-account"></i>
+                           </a>
                     </div>
                         </div>
 					</div>
@@ -225,9 +210,11 @@ try {
 				<a href="#" class="dis-block icon-header-item cl2 hov-cl1 trans-04 p-r-11 p-l-10 icon-header-noti" data-notify="0">
 					<i class="zmdi zmdi-favorite-outline"></i>
 				</a>
-				<a href="../../customer/profile.php" class="icon-header-item cl2 hov-cl1 trans-04 p-r-11 p-l-22">
-                    <i class="zmdi zmdi-account"></i>
-                </a>
+				<a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php'; ?>"
+                             class="icon-header-item cl2 hov-cl1 trans-04 p-l-5 p-r-11"
+                             style="font-size: 24px;">
+                               <i class="zmdi zmdi-account"></i>
+                           </a>
 			</div>
 
 			<!-- Button show menu -->
@@ -250,21 +237,14 @@ try {
 
 				<li>
 					<div class="right-top-bar flex-w h-full">
-						<a href="#" class="flex-c-m p-lr-10 trans-04">
+						<a href="contact.php" class="flex-c-m p-lr-10 trans-04">
 							Help & FAQs
 						</a>
 
-						<a href="#" class="flex-c-m p-lr-10 trans-04">
-							My Account
-						</a>
-
-						<a href="#" class="flex-c-m p-lr-10 trans-04">
-							EN
-						</a>
-
-						<a href="#" class="flex-c-m p-lr-10 trans-04">
-							USD
-						</a>
+						<a href="<?php echo ($user_id !== null) ? 'profile.php' : '../../customer/login.php'; ?>"
+                           class="flex-c-m trans-04 p-lr-25">
+                           My Account
+                        </a>
 					</div>
 				</li>
 			</ul>
